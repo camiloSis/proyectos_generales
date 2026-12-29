@@ -1,0 +1,1098 @@
+{
+  "destinos": [
+    {
+      "nombre": "Espacio profundo",
+      "categoria": "Exploración libre",
+      "descripcion": "Vuelo sin destino por un universo generado a partir de la semilla, con planetas, galaxias y asteroides. No representa un lugar real.",
+      "distancia": null,
+      "masa": null,
+      "radio": null,
+      "escena": {
+        "tipo": "libre"
+      },
+      "fuentes": [],
+      "nota": "Escena inventada."
+    },
+    {
+      "nombre": "Sagitario A*",
+      "categoria": "Agujeros negros",
+      "descripcion": "Agujero negro supermasivo en el centro de la Vía Láctea. Su masa se midió siguiendo durante años las estrellas que lo orbitan.",
+      "distancia": {
+        "valor": 26000,
+        "unidad": "años luz"
+      },
+      "masa": {
+        "valor": 4300000.0,
+        "unidad": "masas solares"
+      },
+      "radio": null,
+      "escena": {
+        "tipo": "agujero_negro",
+        "radio": 70,
+        "disco": true,
+        "color": [
+          255,
+          170,
+          90
+        ],
+        "llegada": 900,
+        "asteroides": {
+          "cantidad": 90,
+          "desde": 330,
+          "hasta": 800
+        }
+      },
+      "fuentes": [
+        "https://www.nasa.gov/universe/nasa-animation-sizes-up-the-universes-biggest-black-holes/",
+        "https://science.nasa.gov/mission/webb/science-overview/science-explainers/what-is-the-center-of-our-galaxy-like/"
+      ],
+      "nota": "Radio de Schwarzschild calculado a partir de la masa, sin rotación. El gas real es mucho más tenue."
+    },
+    {
+      "nombre": "M87*",
+      "categoria": "Agujeros negros",
+      "descripcion": "Primer agujero negro del que se obtuvo una imagen, publicada en 2019 por el Event Horizon Telescope. Lanza un chorro de partículas casi a la velocidad de la luz.",
+      "distancia": {
+        "valor": 55000000.0,
+        "unidad": "años luz"
+      },
+      "masa": {
+        "valor": 6500000000.0,
+        "unidad": "masas solares"
+      },
+      "radio": null,
+      "escena": {
+        "tipo": "agujero_negro",
+        "radio": 110,
+        "disco": true,
+        "chorros": true,
+        "color": [
+          255,
+          140,
+          60
+        ],
+        "llegada": 1400,
+        "asteroides": {
+          "cantidad": 110,
+          "desde": 500,
+          "hasta": 1200
+        }
+      },
+      "fuentes": [
+        "https://science.nasa.gov/svs/m87-telescopes-unite-in-unprecedented-observations-of-famous-black-hole/",
+        "https://chandra.harvard.edu/photo/2026/m87/"
+      ],
+      "nota": "Radio de Schwarzschild calculado a partir de la masa, sin rotación. Largo del chorro muy reducido."
+    },
+    {
+      "nombre": "Cygnus X-1",
+      "categoria": "Agujeros negros",
+      "descripcion": "Agujero negro de masa estelar que arranca materia de una estrella supergigante azul compañera.",
+      "distancia": {
+        "valor": 7240,
+        "unidad": "años luz"
+      },
+      "masa": {
+        "valor": 21.2,
+        "unidad": "masas solares"
+      },
+      "radio": null,
+      "escena": {
+        "tipo": "agujero_negro",
+        "radio": 35,
+        "disco": true,
+        "chorros": true,
+        "color": [
+          170,
+          200,
+          255
+        ],
+        "llegada": 1100,
+        "companera": {
+          "nombre": "Compañera supergigante",
+          "radio": 230,
+          "orbita": 620,
+          "periodo": 240,
+          "color": [
+            150,
+            185,
+            255
+          ],
+          "estirada": 1.18,
+          "pierde_gas": true
+        },
+        "disco_hasta": 5.5
+      },
+      "fuentes": [
+        "https://ui.adsabs.harvard.edu/abs/2021Sci...371.1046M/abstract",
+        "https://chandra.harvard.edu/photo/2011/cygx1/"
+      ],
+      "nota": "Radio de Schwarzschild calculado a partir de la masa, sin rotación. Distancia convertida de 2,22 kilopársecs. El agujero negro está muy ampliado frente a su compañera. El gas que pierde la estrella y su forma alargada están simplificados."
+    },
+    {
+      "nombre": "Gaia BH1",
+      "categoria": "Agujeros negros",
+      "descripcion": "Agujero negro inactivo descubierto por la misión Gaia gracias al bamboleo de la estrella que lo acompaña. No tiene disco brillante.",
+      "distancia": {
+        "valor": 1560,
+        "unidad": "años luz"
+      },
+      "masa": {
+        "valor": 10,
+        "unidad": "masas solares"
+      },
+      "radio": null,
+      "escena": {
+        "tipo": "agujero_negro",
+        "radio": 30,
+        "color": [
+          255,
+          220,
+          150
+        ],
+        "llegada": 900,
+        "companera": {
+          "nombre": "Estrella compañera",
+          "radio": 110,
+          "orbita": 520,
+          "periodo": 300,
+          "color": [
+            255,
+            230,
+            170
+          ]
+        },
+        "asteroides": {
+          "cantidad": 40,
+          "desde": 150,
+          "hasta": 250
+        }
+      },
+      "fuentes": [
+        "https://www.esa.int/Science_Exploration/Space_Science/Gaia/Gaia_discovers_a_new_family_of_black_holes"
+      ],
+      "nota": "Radio de Schwarzschild calculado a partir de la masa, sin rotación. El agujero negro está muy ampliado frente a su compañera."
+    },
+    {
+      "nombre": "3C 273",
+      "categoria": "Cuásares",
+      "descripcion": "Primer cuásar identificado, en 1963. Un agujero negro supermasivo que devora materia brilla más que toda su galaxia y lanza un chorro de unos 300 000 años luz.",
+      "distancia": {
+        "valor": 2500000000.0,
+        "unidad": "años luz"
+      },
+      "masa": {
+        "valor": 300000000.0,
+        "unidad": "masas solares"
+      },
+      "radio": null,
+      "escena": {
+        "tipo": "cuasar",
+        "radio": 80,
+        "disco": true,
+        "chorros": true,
+        "color": [
+          150,
+          190,
+          255
+        ],
+        "llegada": 1500,
+        "asteroides": {
+          "cantidad": 100,
+          "desde": 420,
+          "hasta": 1200
+        }
+      },
+      "fuentes": [
+        "https://science.nasa.gov/missions/hubble/nasas-hubble-takes-the-closest-ever-look-at-a-quasar/",
+        "https://ui.adsabs.harvard.edu/abs/2018Natur.563..657G/abstract"
+      ],
+      "nota": "La masa estimada varía según el método. Radio de Schwarzschild calculado a partir de la masa, sin rotación. Largo de los chorros muy reducido."
+    },
+    {
+      "nombre": "TON 618",
+      "categoria": "Cuásares",
+      "descripcion": "Uno de los agujeros negros más masivos que se conocen. Su luz tarda más de 10 000 millones de años en llegar.",
+      "distancia": {
+        "valor": 10000000000.0,
+        "unidad": "años luz",
+        "prefijo": "más de",
+        "detalle": "viaje de la luz"
+      },
+      "masa": {
+        "valor": 66000000000.0,
+        "unidad": "masas solares"
+      },
+      "radio": null,
+      "escena": {
+        "tipo": "cuasar",
+        "radio": 170,
+        "disco": true,
+        "chorros": true,
+        "color": [
+          255,
+          225,
+          190
+        ],
+        "llegada": 2600,
+        "asteroides": {
+          "cantidad": 120,
+          "desde": 800,
+          "hasta": 2000
+        }
+      },
+      "fuentes": [
+        "https://science.nasa.gov/universe/black-holes/",
+        "https://www.nasa.gov/universe/nasa-animation-sizes-up-the-universes-biggest-black-holes/"
+      ],
+      "nota": "Radio de Schwarzschild calculado a partir de la masa, sin rotación. Otra página de NASA indica más de 60 000 millones de masas solares."
+    },
+    {
+      "nombre": "Púlsar del Cangrejo",
+      "categoria": "Estrellas de neutrones",
+      "descripcion": "Resto de la supernova vista en 1054. Es una estrella de neutrones que gira 30 veces por segundo.",
+      "distancia": {
+        "valor": 6500,
+        "unidad": "años luz"
+      },
+      "masa": null,
+      "radio": {
+        "valor": 10,
+        "unidad": "km"
+      },
+      "escena": {
+        "tipo": "pulsar",
+        "radio": 45,
+        "periodo": 4,
+        "color": [
+          170,
+          205,
+          255
+        ],
+        "llegada": 700,
+        "viento": true,
+        "chorros": true,
+        "campo": 0.25,
+        "asteroides": {
+          "cantidad": 60,
+          "desde": 330,
+          "hasta": 620
+        }
+      },
+      "fuentes": [
+        "https://science.nasa.gov/asset/hubble/changes-in-the-crab-pulsar/",
+        "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-1/",
+        "https://chandra.harvard.edu/graphics/resources/handouts/lithos/crab_litho.pdf"
+      ],
+      "nota": "El giro está ralentizado unas 120 veces para poder verlo. Las ondas y chorros se ven en rayos X; aquí están muy reducidos."
+    },
+    {
+      "nombre": "Púlsar de Vela",
+      "categoria": "Estrellas de neutrones",
+      "descripcion": "Estrella de neutrones que da más de 11 vueltas por segundo y expulsa un chorro de partículas al 70 % de la velocidad de la luz.",
+      "distancia": {
+        "valor": 1000,
+        "unidad": "años luz"
+      },
+      "masa": null,
+      "radio": {
+        "valor": 10,
+        "unidad": "km"
+      },
+      "escena": {
+        "tipo": "pulsar",
+        "radio": 45,
+        "periodo": 8,
+        "color": [
+          200,
+          185,
+          255
+        ],
+        "llegada": 700,
+        "chorros": true,
+        "campo": 0.2,
+        "asteroides": {
+          "cantidad": 60,
+          "desde": 230,
+          "hasta": 520
+        }
+      },
+      "fuentes": [
+        "https://chandra.harvard.edu/photo/2013/vela/",
+        "https://science.nasa.gov/image-article/apod-2001-july-19-pulsar-wind-in-the-vela-nebula/"
+      ],
+      "nota": "El giro está ralentizado unas 90 veces para poder verlo."
+    },
+    {
+      "nombre": "Magnetar SGR 1806-20",
+      "categoria": "Estrellas de neutrones",
+      "descripcion": "Estrella de neutrones con un campo magnético extremo. Su destello del 27 de diciembre de 2004 alteró la ionosfera de la Tierra.",
+      "distancia": {
+        "valor": 50000,
+        "unidad": "años luz"
+      },
+      "masa": null,
+      "radio": {
+        "valor": 12.5,
+        "unidad": "km"
+      },
+      "escena": {
+        "tipo": "pulsar",
+        "radio": 50,
+        "periodo": 14,
+        "color": [
+          255,
+          140,
+          120
+        ],
+        "llegada": 700,
+        "haces": false,
+        "campo": 1.0,
+        "asteroides": {
+          "cantidad": 60,
+          "desde": 350,
+          "hasta": 650
+        }
+      },
+      "fuentes": [
+        "https://www3.nasa.gov/vision/universe/watchtheskies/swift_nsu_0205.html",
+        "https://heasarc.gsfc.nasa.gov/docs/nicer/science_nuggets/20181019.html"
+      ],
+      "nota": "El campo magnético es invisible: las líneas lo representan. Giro ilustrativo."
+    },
+    {
+      "nombre": "Sol",
+      "categoria": "Estrellas",
+      "descripcion": "La estrella de nuestro sistema. En su diámetro caben unas 109 Tierras.",
+      "distancia": {
+        "valor": 149600000.0,
+        "unidad": "km"
+      },
+      "masa": {
+        "valor": 1,
+        "unidad": "masas solares",
+        "texto": "1 masa solar"
+      },
+      "radio": {
+        "valor": 695700,
+        "unidad": "km"
+      },
+      "escena": {
+        "tipo": "estrella",
+        "radio": 260,
+        "color": [
+          255,
+          225,
+          150
+        ],
+        "llegada": 1200,
+        "celdas": 16,
+        "actividad": 0.2,
+        "asteroides": {
+          "cantidad": 80,
+          "desde": 560,
+          "hasta": 1000
+        }
+      },
+      "fuentes": [
+        "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html"
+      ]
+    },
+    {
+      "nombre": "Próxima Centauri",
+      "categoria": "Estrellas",
+      "descripcion": "La estrella más cercana al Sol, una enana roja con fulguraciones. La orbitan al menos dos planetas.",
+      "distancia": {
+        "valor": 4.24,
+        "unidad": "años luz"
+      },
+      "masa": {
+        "valor": 0.122,
+        "unidad": "masas solares"
+      },
+      "radio": {
+        "valor": 0.141,
+        "unidad": "radios solares"
+      },
+      "escena": {
+        "tipo": "estrella",
+        "radio": 130,
+        "color": [
+          255,
+          120,
+          70
+        ],
+        "llegada": 800,
+        "celdas": 7,
+        "actividad": 0.95,
+        "asteroides": {
+          "cantidad": 70,
+          "desde": 560,
+          "hasta": 780
+        }
+      },
+      "fuentes": [
+        "https://exoplanetarchive.ipac.caltech.edu/overview/proxima%20centauri%20b",
+        "https://www.cosmos.esa.int/web/gaia/dr4-stars"
+      ],
+      "nota": "El tamaño en pantalla no guarda proporción con las demás estrellas."
+    },
+    {
+      "nombre": "Sirio B",
+      "categoria": "Estrellas",
+      "descripcion": "Enana blanca que acompaña a Sirio: tiene casi la masa del Sol en un tamaño menor que el de la Tierra.",
+      "distancia": {
+        "valor": 8.6,
+        "unidad": "años luz"
+      },
+      "masa": {
+        "valor": 0.98,
+        "unidad": "masas solares"
+      },
+      "radio": {
+        "valor": 6000,
+        "unidad": "km"
+      },
+      "escena": {
+        "tipo": "estrella",
+        "radio": 60,
+        "color": [
+          215,
+          230,
+          255
+        ],
+        "llegada": 700,
+        "companera": {
+          "nombre": "Sirio A",
+          "radio": 300,
+          "orbita": 1500,
+          "periodo": 900,
+          "color": [
+            200,
+            220,
+            255
+          ]
+        },
+        "celdas": 2,
+        "actividad": 0.0
+      },
+      "fuentes": [
+        "https://esahubble.org/news/heic0516/",
+        "https://science.nasa.gov/missions/hubble/astronomers-use-hubble-to-weigh-dog-stars-companion/"
+      ],
+      "nota": "Sirio B está muy ampliada frente a Sirio A."
+    },
+    {
+      "nombre": "Betelgeuse",
+      "categoria": "Estrellas",
+      "descripcion": "Supergigante roja de Orión, unas 700 veces más grande que el Sol. Explotará como supernova, quizá dentro de 100 000 años.",
+      "distancia": {
+        "valor": 548,
+        "unidad": "años luz"
+      },
+      "masa": {
+        "valor": 15,
+        "unidad": "masas solares"
+      },
+      "radio": {
+        "valor": 700,
+        "unidad": "radios solares"
+      },
+      "escena": {
+        "tipo": "estrella",
+        "radio": 600,
+        "color": [
+          255,
+          95,
+          45
+        ],
+        "llegada": 2200,
+        "celdas": 2.2,
+        "actividad": 0.8,
+        "asteroides": {
+          "cantidad": 80,
+          "desde": 1050,
+          "hasta": 1700
+        }
+      },
+      "fuentes": [
+        "https://science.nasa.gov/universe/what-is-betelgeuse-inside-the-strange-volatile-star/",
+        "https://www.nasa.gov/blogs/watch-the-skies/2024/09/06/betelgeuse-betelgeuse-betelgeuse-stargazers-wont-see-ghosts-but-supergiant-star-for-spooky-season/"
+      ],
+      "nota": "Su distancia es incierta: otras fuentes dan entre 650 y 724 años luz."
+    },
+    {
+      "nombre": "Rigel",
+      "categoria": "Estrellas",
+      "descripcion": "Supergigante azul y la estrella más brillante de Orión. Emite unas 120 000 veces más luz que el Sol.",
+      "distancia": {
+        "valor": 860,
+        "unidad": "años luz"
+      },
+      "masa": {
+        "valor": 20,
+        "unidad": "masas solares"
+      },
+      "radio": {
+        "valor": 74,
+        "unidad": "radios solares"
+      },
+      "escena": {
+        "tipo": "estrella",
+        "radio": 400,
+        "color": [
+          150,
+          190,
+          255
+        ],
+        "llegada": 1700,
+        "celdas": 6,
+        "actividad": 0.08,
+        "asteroides": {
+          "cantidad": 80,
+          "desde": 750,
+          "hasta": 1350
+        }
+      },
+      "fuentes": [
+        "https://science.nasa.gov/universe/glossary/",
+        "https://science.nasa.gov/image-article/apod-2023-april-7-rigel-wide/"
+      ]
+    },
+    {
+      "nombre": "Eta Carinae",
+      "categoria": "Estrellas",
+      "descripcion": "Sistema de dos estrellas gigantes que se acercan cada 5,5 años y hacen chocar sus vientos. La rodea una nebulosa de material expulsado.",
+      "distancia": {
+        "valor": 7500,
+        "unidad": "años luz"
+      },
+      "masa": {
+        "valor": 90,
+        "unidad": "masas solares",
+        "detalle": "la compañera, unas 30"
+      },
+      "radio": null,
+      "escena": {
+        "tipo": "estrella",
+        "radio": 230,
+        "color": [
+          255,
+          200,
+          140
+        ],
+        "llegada": 1700,
+        "lobulos": true,
+        "companera": {
+          "nombre": "Compañera",
+          "radio": 90,
+          "orbita": 560,
+          "periodo": 200,
+          "color": [
+            170,
+            200,
+            255
+          ]
+        },
+        "celdas": 5,
+        "actividad": 0.4
+      },
+      "fuentes": [
+        "https://svs.gsfc.nasa.gov/11725",
+        "https://science.nasa.gov/centers-and-facilities/goddard/nasas-spitzer-hubble-find-twins-of-superstar-eta-carinae-in-other-galaxies/"
+      ],
+      "nota": "Órbita circular por ahora; la real es muy alargada."
+    },
+    {
+      "nombre": "Nebulosa de Orión",
+      "categoria": "Nebulosas",
+      "descripcion": "Región donde nacen estrellas, visible a simple vista. Las jóvenes estrellas del Trapecio iluminan su gas.",
+      "distancia": {
+        "valor": 1500,
+        "unidad": "años luz"
+      },
+      "masa": null,
+      "radio": {
+        "valor": 6.5,
+        "unidad": "años luz",
+        "detalle": "mitad del mosaico de Hubble"
+      },
+      "escena": {
+        "tipo": "nebulosa",
+        "forma": "nube",
+        "radio": 1100,
+        "colores": [
+          [
+            255,
+            95,
+            130
+          ],
+          [
+            120,
+            130,
+            255
+          ],
+          [
+            90,
+            220,
+            190
+          ]
+        ],
+        "estrellas": 4,
+        "llegada": 2100
+      },
+      "fuentes": [
+        "https://esahubble.org/images/heic0601a/",
+        "https://science.nasa.gov/asset/hubble/orion-nebula-3/"
+      ],
+      "nota": "La densidad del gas está exagerada: a esta distancia real casi no se vería."
+    },
+    {
+      "nombre": "Pilares de la Creación",
+      "categoria": "Nebulosas",
+      "descripcion": "Columnas de gas y polvo de la nebulosa del Águila, de 4 a 5 años luz de alto, donde se forman estrellas.",
+      "distancia": {
+        "valor": 6500,
+        "unidad": "años luz"
+      },
+      "masa": null,
+      "radio": {
+        "valor": 2.5,
+        "unidad": "años luz",
+        "detalle": "mitad de la altura"
+      },
+      "escena": {
+        "tipo": "nebulosa",
+        "forma": "pilares",
+        "radio": 1100,
+        "colores": [
+          [
+            215,
+            140,
+            75
+          ],
+          [
+            70,
+            150,
+            170
+          ],
+          [
+            255,
+            200,
+            130
+          ]
+        ],
+        "llegada": 2100
+      },
+      "fuentes": [
+        "https://esawebb.org/images/pillarsofcreation_composite/",
+        "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-16/"
+      ],
+      "nota": "La densidad del gas está exagerada: a esta distancia real casi no se vería."
+    },
+    {
+      "nombre": "Nebulosa del Cangrejo",
+      "categoria": "Nebulosas",
+      "descripcion": "Restos de una estrella que explotó en 1054. Sigue expandiéndose, impulsada por el púlsar de su centro.",
+      "distancia": {
+        "valor": 6500,
+        "unidad": "años luz"
+      },
+      "masa": null,
+      "radio": {
+        "valor": 5,
+        "unidad": "años luz"
+      },
+      "escena": {
+        "tipo": "nebulosa",
+        "forma": "filamentos",
+        "radio": 1000,
+        "colores": [
+          [
+            255,
+            130,
+            80
+          ],
+          [
+            120,
+            170,
+            255
+          ],
+          [
+            130,
+            235,
+            160
+          ]
+        ],
+        "pulsar": true,
+        "llegada": 2000
+      },
+      "fuentes": [
+        "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-1/",
+        "https://science.nasa.gov/image-article/apod-2025-may-8-m1-the-incredible-expanding-crab/"
+      ],
+      "nota": "La densidad del gas está exagerada: a esta distancia real casi no se vería."
+    },
+    {
+      "nombre": "Sistema solar",
+      "categoria": "Sistemas planetarios",
+      "descripcion": "El Sol y sus ocho planetas, con órbitas y tamaños ordenados según los datos reales.",
+      "distancia": {
+        "valor": 0,
+        "unidad": "años luz",
+        "texto": "Estamos dentro"
+      },
+      "masa": {
+        "valor": 1,
+        "unidad": "masas solares",
+        "texto": "1 masa solar (el Sol)"
+      },
+      "radio": {
+        "valor": 4515000000.0,
+        "unidad": "km",
+        "detalle": "órbita de Neptuno"
+      },
+      "escena": {
+        "tipo": "sistema",
+        "radio": 260,
+        "color": [
+          255,
+          225,
+          150
+        ],
+        "llegada": 1900,
+        "ua_referencia": 1.0,
+        "dias_referencia": 365.2,
+        "planetas": [
+          {
+            "nombre": "Mercurio",
+            "radio_km": 2439.5,
+            "orbita_ua": 0.387,
+            "periodo_dias": 88.0,
+            "textura": "luna",
+            "gravedad": 0.378
+          },
+          {
+            "nombre": "Venus",
+            "radio_km": 6052.0,
+            "orbita_ua": 0.723,
+            "periodo_dias": 224.7,
+            "textura": "venus",
+            "gravedad": 0.908
+          },
+          {
+            "nombre": "Tierra",
+            "radio_km": 6378.0,
+            "orbita_ua": 1.0,
+            "periodo_dias": 365.2,
+            "textura": "oceano",
+            "gravedad": 1.0
+          },
+          {
+            "nombre": "Marte",
+            "radio_km": 3396.0,
+            "orbita_ua": 1.524,
+            "periodo_dias": 687.0,
+            "textura": "marte",
+            "gravedad": 0.378
+          },
+          {
+            "nombre": "Júpiter",
+            "radio_km": 71492.0,
+            "orbita_ua": 5.204,
+            "periodo_dias": 4331,
+            "textura": "jupiter",
+            "gravedad": 2.357
+          },
+          {
+            "nombre": "Saturno",
+            "radio_km": 60268.0,
+            "orbita_ua": 9.572,
+            "periodo_dias": 10747,
+            "textura": "saturno",
+            "anillos": true,
+            "gravedad": 0.918
+          },
+          {
+            "nombre": "Urano",
+            "radio_km": 25559.0,
+            "orbita_ua": 19.164,
+            "periodo_dias": 30589,
+            "textura": "urano",
+            "gravedad": 0.888
+          },
+          {
+            "nombre": "Neptuno",
+            "radio_km": 24764.0,
+            "orbita_ua": 30.18,
+            "periodo_dias": 59800,
+            "textura": "neptuno",
+            "gravedad": 1.122
+          }
+        ],
+        "celdas": 16,
+        "actividad": 0.2,
+        "asteroides": {
+          "cantidad": 150,
+          "desde": 1480,
+          "hasta": 1850
+        }
+      },
+      "fuentes": [
+        "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+      ],
+      "nota": "Tamaños y distancias comprimidos para poder recorrer la escena. El cinturón de asteroides es mucho menos denso."
+    },
+    {
+      "nombre": "TRAPPIST-1",
+      "categoria": "Sistemas planetarios",
+      "descripcion": "Enana ultrafría con siete planetas de tamaño parecido al de la Tierra. Tres de ellos están en la zona habitable.",
+      "distancia": {
+        "valor": 40.5,
+        "unidad": "años luz"
+      },
+      "masa": {
+        "valor": 0.0898,
+        "unidad": "masas solares"
+      },
+      "radio": {
+        "valor": 0.1192,
+        "unidad": "radios solares"
+      },
+      "escena": {
+        "tipo": "sistema",
+        "radio": 200,
+        "color": [
+          255,
+          110,
+          60
+        ],
+        "llegada": 1700,
+        "ua_referencia": 0.02925,
+        "dias_referencia": 6.101013,
+        "planetas": [
+          {
+            "nombre": "TRAPPIST-1 b",
+            "radio_km": 7110.0,
+            "orbita_ua": 0.01154,
+            "periodo_dias": 1.510826,
+            "textura": "lava",
+            "gravedad": 1.102
+          },
+          {
+            "nombre": "TRAPPIST-1 c",
+            "radio_km": 6989.0,
+            "orbita_ua": 0.0158,
+            "periodo_dias": 2.421937,
+            "textura": "desierto",
+            "gravedad": 1.086
+          },
+          {
+            "nombre": "TRAPPIST-1 d",
+            "radio_km": 5020.3,
+            "orbita_ua": 0.02227,
+            "periodo_dias": 4.049219,
+            "textura": "luna",
+            "gravedad": 0.624
+          },
+          {
+            "nombre": "TRAPPIST-1 e",
+            "radio_km": 5861.3,
+            "orbita_ua": 0.02925,
+            "periodo_dias": 6.101013,
+            "textura": "oceano",
+            "gravedad": 0.817
+          },
+          {
+            "nombre": "TRAPPIST-1 f",
+            "radio_km": 6657.7,
+            "orbita_ua": 0.03849,
+            "periodo_dias": 9.20754,
+            "textura": "hielo",
+            "gravedad": 0.951
+          },
+          {
+            "nombre": "TRAPPIST-1 g",
+            "radio_km": 7192.9,
+            "orbita_ua": 0.04683,
+            "periodo_dias": 12.352446,
+            "textura": "hielo",
+            "gravedad": 1.035
+          },
+          {
+            "nombre": "TRAPPIST-1 h",
+            "radio_km": 4810.1,
+            "orbita_ua": 0.06189,
+            "periodo_dias": 18.772866,
+            "textura": "hielo",
+            "gravedad": 0.57
+          }
+        ],
+        "celdas": 6,
+        "actividad": 0.8
+      },
+      "fuentes": [
+        "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1",
+        "https://www.nasa.gov/universe/exoplanets/exoplanet-discoveries/trappist-1/",
+        "https://arxiv.org/abs/2010.01074"
+      ],
+      "nota": "Tamaños y distancias comprimidos para poder recorrer la escena. El aspecto de los planetas es inventado: nadie ha visto su superficie."
+    },
+    {
+      "nombre": "Vía Láctea",
+      "categoria": "Galaxias",
+      "descripcion": "Nuestra galaxia, una espiral barrada con unos 200 000 millones de estrellas. La mayor parte de su masa es materia oscura.",
+      "distancia": {
+        "valor": 0,
+        "unidad": "años luz",
+        "texto": "Estamos dentro"
+      },
+      "masa": {
+        "valor": 1500000000000.0,
+        "unidad": "masas solares"
+      },
+      "radio": {
+        "valor": 50000,
+        "unidad": "años luz"
+      },
+      "escena": {
+        "tipo": "galaxia",
+        "forma": "espiral",
+        "radio": 1500,
+        "brazos": 4,
+        "barra": true,
+        "llegada": 2300
+      },
+      "fuentes": [
+        "https://esahubble.org/news/heic1905/",
+        "https://imagine.gsfc.nasa.gov/science/objects/milkyway1.html"
+      ],
+      "nota": "Cada punto representa a millones de estrellas. La masa es la contenida en 129 000 años luz de radio."
+    },
+    {
+      "nombre": "Andrómeda",
+      "categoria": "Galaxias",
+      "descripcion": "Messier 31, la gran galaxia espiral más cercana. Se ve a simple vista desde cielos oscuros.",
+      "distancia": {
+        "valor": 2500000.0,
+        "unidad": "años luz"
+      },
+      "masa": null,
+      "radio": {
+        "valor": 130000,
+        "unidad": "años luz"
+      },
+      "escena": {
+        "tipo": "galaxia",
+        "forma": "espiral",
+        "radio": 1700,
+        "brazos": 2,
+        "llegada": 2600
+      },
+      "fuentes": [
+        "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-31/",
+        "https://www.nasa.gov/image-article/galaxy-next-door/"
+      ],
+      "nota": "Cada punto representa a millones de estrellas."
+    },
+    {
+      "nombre": "Sombrero",
+      "categoria": "Galaxias",
+      "descripcion": "Messier 104, vista casi de canto: un bulbo muy brillante rodeado por un anillo oscuro de polvo.",
+      "distancia": {
+        "valor": 28000000.0,
+        "unidad": "años luz"
+      },
+      "masa": {
+        "valor": 800000000000.0,
+        "unidad": "masas solares"
+      },
+      "radio": {
+        "valor": 25000,
+        "unidad": "años luz"
+      },
+      "escena": {
+        "tipo": "galaxia",
+        "forma": "sombrero",
+        "radio": 1300,
+        "llegada": 2300
+      },
+      "fuentes": [
+        "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-104/",
+        "https://www.jpl.nasa.gov/images/pia07899-spitzer-spies-spectacular-sombrero/"
+      ],
+      "nota": "Cada punto representa a millones de estrellas."
+    },
+    {
+      "nombre": "Remolino",
+      "categoria": "Galaxias",
+      "descripcion": "Messier 51, espiral de brazos muy marcados, quizá por el paso cercano de su compañera NGC 5195.",
+      "distancia": {
+        "valor": 31000000.0,
+        "unidad": "años luz"
+      },
+      "masa": null,
+      "radio": {
+        "valor": 43500,
+        "unidad": "años luz"
+      },
+      "escena": {
+        "tipo": "galaxia",
+        "forma": "espiral",
+        "radio": 1400,
+        "brazos": 2,
+        "satelite": true,
+        "llegada": 2400
+      },
+      "fuentes": [
+        "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-51/"
+      ],
+      "nota": "Cada punto representa a millones de estrellas."
+    },
+    {
+      "nombre": "Antennae",
+      "categoria": "Galaxias",
+      "descripcion": "NGC 4038 y NGC 4039, dos galaxias que chocan desde hace unos cientos de millones de años. Sus largas colas parecen antenas.",
+      "distancia": {
+        "valor": 45000000.0,
+        "unidad": "años luz"
+      },
+      "masa": null,
+      "radio": null,
+      "escena": {
+        "tipo": "galaxia",
+        "forma": "choque",
+        "radio": 1200,
+        "llegada": 2600
+      },
+      "fuentes": [
+        "https://esahubble.org/news/heic0812/"
+      ],
+      "nota": "Cada punto representa a millones de estrellas."
+    },
+    {
+      "nombre": "Gusano de Ellis",
+      "categoria": "Agujeros de gusano",
+      "descripcion": "Túnel que uniría dos regiones del espacio. La relatividad general lo permite como solución matemática, pero no hay ninguna evidencia de que exista.",
+      "distancia": null,
+      "masa": null,
+      "radio": null,
+      "escena": {
+        "tipo": "gusano",
+        "radio": 90,
+        "color": [
+          110,
+          210,
+          255
+        ],
+        "llegada": 800
+      },
+      "fuentes": [
+        "https://science.nasa.gov/apod/frequently-asked-questions-faqs-on-black-holes/",
+        "https://cosmicopia.gsfc.nasa.gov/qa_sp_sl.html"
+      ],
+      "nota": "Por la boca se ve el otro lado; al cruzarla sales allá. La luz sigue la métrica de Ellis, que no produce atracción gravitatoria. Los dos cielos son inventados.",
+      "hipotetico": true
+    }
+  ]
+}
