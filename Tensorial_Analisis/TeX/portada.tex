@@ -1,0 +1,66 @@
+\newcommand{\pTitulo}{Tensores: historia, fundamentos teóricos y aplicaciones en ciencia e ingeniería}
+\newcommand{\pSubtitulo}{}                                   % opcional
+\newcommand{\pUniversidad}{Universidad Nacional de San Agustín de Arequipa}
+\newcommand{\pFacultad}{Facultad de Ciencias Naturales y Formales}
+\newcommand{\pEscuela}{Física}
+\newcommand{\pTipo}{\dato{[TIPO DE DOCUMENTO: artículo de revisión, monografía, trabajo de curso...]}}
+\newcommand{\pCurso}{\dato{[CURSO, si corresponde]}}         % opcional
+\newcommand{\pAutor}{Capatinta Almanza Camilo Bladimir Alexander}
+\newcommand{\pCodigo}{20240234} % opcional
+\newcommand{\pCorreo}{ccapatinta@unsa.edu.pe}           % opcional
+\newcommand{\pOrcid}{\dato{[ORCID, si corresponde]}}         % opcional
+\newcommand{\pAsesor}{\dato{[DOCENTE O ASESOR, si corresponde]}}     % opcional
+\newcommand{\pLugar}{Arequipa, Perú}
+\newcommand{\pFecha}{\dato{[MES Y AÑO DE ENTREGA]}}
+\newcommand{\pLogo}{logo}  % archivo logo.pdf, logo.png o logo.jpg en esta carpeta
+
+% ---------- Metadatos del PDF ----------
+\hypersetup{pdftitle={\pTitulo}}
+% Al completar el autor, descomenta:
+% \hypersetup{pdfauthor={Nombres y apellidos}}
+
+% ---------- Herramientas internas ----------
+% \pLinea{etiqueta}{valor}: escribe la línea solo si el valor no está vacío
+\newcommand{\pLinea}[2]{\if\relax\detokenize\expandafter{#2}\relax\else
+  {\bfseries #1:} #2\par\vspace{0.35em}\fi}
+\newcommand{\pInsertarLogo}{%
+  \IfFileExists{\pLogo.pdf}{\includegraphics[height=3cm]{\pLogo}}{%
+  \IfFileExists{\pLogo.png}{\includegraphics[height=3cm]{\pLogo}}{%
+  \IfFileExists{\pLogo.jpg}{\includegraphics[height=3cm]{\pLogo}}{%
+    \dato{[LOGO DE LA UNIVERSIDAD]}}}}}
+
+% ---------- Diseño ----------
+\begin{titlepage}
+  \centering
+  {\Large\scshape \pUniversidad\par}
+  \vspace{0.6em}
+  {\large \pFacultad\par}
+  \vspace{0.3em}
+  {\large \pEscuela\par}
+  \vspace{1.6cm}
+  \pInsertarLogo\par
+  \vspace{1.6cm}
+  \rule{\textwidth}{0.8pt}\par
+  \vspace{0.8em}
+  {\huge\bfseries \pTitulo\par}
+  \if\relax\detokenize\expandafter{\pSubtitulo}\relax\else
+    \vspace{0.6em}{\Large \pSubtitulo\par}\fi
+  \vspace{0.8em}
+  \rule{\textwidth}{0.8pt}\par
+  \vspace{1.2em}
+  {\large\itshape \pTipo\par}
+  \vfill
+  \begin{minipage}{0.85\textwidth}
+    \raggedright
+    \pLinea{Autor}{\pAutor}
+    \pLinea{Código}{\pCodigo}
+    \pLinea{Correo}{\pCorreo}
+    \pLinea{ORCID}{\pOrcid}
+    \pLinea{Curso}{\pCurso}
+    \pLinea{Docente o asesor}{\pAsesor}
+  \end{minipage}
+  \vfill
+  {\large \pLugar\par}
+  \vspace{0.3em}
+  {\large \pFecha\par}
+\end{titlepage}

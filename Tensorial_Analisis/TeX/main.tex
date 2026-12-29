@@ -1,0 +1,425 @@
+% ============================================================
+%  Tensores: historia, fundamentos teóricos y aplicaciones
+%  Compilar con: latexmk -pdf main.tex
+%  La estructura sigue el «Índice revisado» de References/
+% ============================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-tabla,es-noshorthands,es-nodecimaldot,es-lcroman]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usepackage[titletoc,title]{appendix}
+\usepackage{csquotes}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{./}{figuras/}}
+\setcounter{tocdepth}{2}
+\addto\captionsspanish{\renewcommand{\appendixname}{Anexo}}
+
+% ---------- Teoremas ----------
+\theoremstyle{definition}
+\newtheorem{definicion}{Definición}[section]
+\newtheorem{ejemplo}[definicion]{Ejemplo}
+\theoremstyle{plain}
+\newtheorem{teorema}[definicion]{Teorema}
+\newtheorem{proposicion}[definicion]{Proposición}
+
+% ---------- Datos y decisiones pendientes ----------
+% Para listarlos: grep -n "\[" main.tex portada.tex | grep dato
+\newcommand{\dato}[1]{\textcolor{BrickRed}{#1}}
+
+% ---------- Guías de redacción ----------
+% Cambia \guiastrue por \guiasfalse para ocultarlas en el PDF.
+\newif\ifguias
+\guiastrue
+% \guia{nivel}{fuentes}   nivel: desarrollar, sintetizar o mencionar
+\newcommand{\guia}[2]{\ifguias\par\noindent
+  {\small\color{MidnightBlue}\textbf{Nivel:} #1. \textbf{Fuentes:} #2.\par}\fi}
+\newcommand{\nota}[1]{\ifguias\par\noindent
+  {\small\color{MidnightBlue}\textbf{Nota:} #1\par}\fi}
+% \figprev{herramienta}{descripción}
+\newcommand{\figprev}[2]{\ifguias\par\noindent
+  {\small\color{OliveGreen}\textbf{Figura prevista (#1):} #2.\par}\fi}
+
+\begin{document}
+
+\input{portada}
+
+\pagenumbering{roman}
+
+\begin{abstract}
+\dato{[RESUMEN: se redacta al final]}
+
+\medskip
+\noindent\textbf{Palabras clave:} \dato{[PALABRAS CLAVE; propuesta: tensor, cálculo tensorial, relatividad general, medios continuos, descomposición tensorial, redes tensoriales]}
+
+\medskip
+\noindent\dato{[DECISIÓN: ¿incluir abstract y keywords en inglés?]}
+\end{abstract}
+
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+% ============================================================
+\section{Introducción}\label{sec:introduccion}
+
+\subsection{Motivación: por qué no bastan escalares y vectores}
+\guia{desarrollar}{redacción propia, con los libros del núcleo teórico}
+
+\subsection{Dos sentidos de «tensor»: objeto multilineal y arreglo de N vías}\label{sec:dos-sentidos}
+\guia{desarrollar}{\cite[§1]{kolda2009}}
+
+\subsection{Objetivo, alcance, notación y organización}
+\guia{sintetizar}{redacción propia}
+
+% ============================================================
+\section{Contexto histórico}\label{sec:historia}
+\figprev{TikZ}{línea de tiempo histórica}
+
+\subsection{Esfuerzo y deformación en Cauchy, antes del concepto de tensor}
+\guia{sintetizar}{\cite[notas de los caps. 3 y 4]{malvern1969}}
+
+\subsection{Riemann, Christoffel y Lipschitz: la equivalencia de formas cuadráticas}
+\guia{desarrollar}{\cite[§2 y §3]{cogliati2024}}
+
+\subsection{Ricci y el cálculo diferencial absoluto}
+\guia{desarrollar}{\cite[§4]{cogliati2024}}
+\nota{Cubrir invariantes, derivada covariante y teoría de superficies.}
+
+\subsection{Debate historiográfico: invariantes o geometría}
+\guia{sintetizar}{\cite[§1 y §5]{cogliati2024}}
+\nota{La postura de Reich se expone tal como la presenta Cogliati.}
+
+\subsection{La memoria de Ricci y Levi-Civita (1901) y la relatividad general}
+\guia{mencionar}{\cite[§1]{cogliati2024}}
+
+\subsection{La otra línea: Hitchcock, Cattell, Tucker y las redes tensoriales}
+\guia{sintetizar}{\cite[§1]{kolda2009}; \cite[§3]{orus2014}}
+
+% ============================================================
+\section{Álgebra tensorial}\label{sec:algebra}
+
+\subsection{Espacios vectoriales, bases, producto interno y espacio dual}
+\guia{sintetizar}{\cite[§8 a §14 y §31]{bowenwang1}; \cite[§1.1 a §1.5]{itskov2007}}
+\figprev{TikZ}{base y base dual}
+
+\subsection{El tensor como aplicación lineal y multilineal}
+\guia{desarrollar}{\cite[§1.6]{itskov2007}; \cite[§33]{bowenwang1}; \cite[§2.3]{wald1984}}
+
+\subsection{Producto tensorial, componentes y convenio de suma}
+\guia{desarrollar}{\cite[§1.3 y §1.7]{itskov2007}; \cite[§20 y §33]{bowenwang1}}
+
+\subsection{Cambio de base: covarianza y contravarianza}\label{sec:cambio-base}
+\guia{desarrollar}{\cite[§1.8]{itskov2007}; \cite[§14]{bowenwang1}; \cite[ap. I.1 y I.2]{malvern1969}}
+\figprev{Python, con versión interactiva}{los ejes cambian y las componentes también, pero no el vector}
+
+\subsection{Contracción, métrica, subida y bajada de índices}
+\guia{desarrollar}{\cite[§34 y §35]{bowenwang1}; \cite[§3.5 a §3.7]{schutz2009}}
+
+\subsection{Notación absoluta, indicial y de índices abstractos}
+\guia{sintetizar}{\cite[§2.4]{wald1984}; \cite[§2.2 y §2.4]{malvern1969}}
+
+\subsection{Simetría, antisimetría y álgebra exterior}
+\guia{desarrollar}{\cite[cap. 8]{bowenwang1}}
+
+\subsection{Valores propios, invariantes, descomposición espectral y Cayley-Hamilton}
+\guia{desarrollar}{\cite[cap. 4]{itskov2007}; \cite[cap. 6]{bowenwang1}}
+
+\subsection{Tensores de orden superior; el caso de cuarto orden}
+\guia{sintetizar}{\cite[§1.12 y cap. 5]{itskov2007}}
+
+\subsection{El tensor como arreglo: fibras, matricización, producto de modo n y rango}\label{sec:arreglo}
+\guia{desarrollar}{\cite[§2 y §3.1]{kolda2009}; \cite[secs. II y III]{sidiropoulos2017}}
+\figprev{TikZ}{fibras y matricización}
+
+% ============================================================
+\section{Análisis tensorial y geometría}\label{sec:analisis}
+
+\subsection{Campos tensoriales y coordenadas curvilíneas}
+\guia{desarrollar}{\cite[§2.1 a §2.3]{itskov2007}; \cite[§43 a §45]{bowenwang2}}
+
+\subsection{Componentes físicas y bases no coordenadas}
+\guia{sintetizar}{\cite[§46]{bowenwang2}; \cite[ap. I.5 y II]{malvern1969}; \cite[§5.5]{schutz2009}; \cite[ap. J]{carroll2014}}
+
+\subsection{Símbolos de Christoffel y derivada covariante}
+\guia{desarrollar}{\cite[§2.4 y §2.5]{itskov2007}; \cite[§47 y §48]{bowenwang2}; \cite[§5.3 y §5.4]{schutz2009}}
+
+\subsection{Gradiente, divergencia, rotacional y laplaciano}
+\guia{desarrollar}{\cite[§2.6]{itskov2007}; \cite[ap. I.6 y II.2]{malvern1969}}
+
+\subsection{Derivada de Lie}
+\guia{sintetizar}{\cite[§49]{bowenwang2}; \cite[ap. B]{carroll2014}; \cite[ap. C]{wald1984}}
+
+\subsection{Formas diferenciales y derivada exterior}
+\guia{sintetizar}{\cite[§51 y §52]{bowenwang2}; \cite[§2.9]{carroll2014}}
+
+\subsection{Integración y teorema de Stokes generalizado}
+\guia{sintetizar}{\cite[cap. 13]{bowenwang2}; \cite[§2.10 y ap. E]{carroll2014}}
+
+\subsection{Curvas, superficies y curvatura extrínseca}
+\guia{sintetizar}{\cite[§3.1 y §3.2]{itskov2007}; \cite[cap. 11]{bowenwang2}; \cite[ap. C y D]{carroll2014}}
+\figprev{Python}{superficies con geodésicas}
+
+\subsection{De la superficie a la variedad: transporte paralelo, geodésicas y tensor de Riemann}\label{sec:riemann}
+\guia{sintetizar}{\cite[cap. 6]{schutz2009}; \cite[cap. 3 y ap. I]{carroll2014}; \cite[cap. 3]{wald1984}}
+\figprev{Python, con versión interactiva}{transporte paralelo en la esfera: el vector vuelve girado}
+
+% ============================================================
+\section{Los tensores en cada disciplina}\label{sec:disciplinas}
+\nota{Síntesis; el desarrollo va en los anexos.}
+
+\subsection{Relatividad}
+\nota{Métrica, campo electromagnético, tensor energía-momento, ecuación de Einstein y sus consecuencias (agujeros negros, ondas gravitacionales y cosmología). Véase el anexo~\ref{an:relatividad}.}
+
+\subsection{Medios continuos}
+\nota{Esfuerzo, deformación, balance y leyes constitutivas. Véanse los anexos~\ref{an:funciones} y~\ref{an:medios}.}
+
+\subsection{Datos}
+\nota{Descomposiciones CP y Tucker. Véase el anexo~\ref{an:descomposiciones}.}
+
+\subsection{Física cuántica}
+\nota{Redes tensoriales, MPS y PEPS. Véase el anexo~\ref{an:redes}.}
+
+% ============================================================
+\section{Casos de aplicación}\label{sec:casos}
+\nota{Los casos~\ref{caso:agujero}, \ref{caso:boussinesq} y~\ref{caso:aklt} son problemas modelo resueltos, no estudios con datos medidos.}
+
+\subsection{Relatividad: corrección de los relojes del GPS}\label{caso:gps}
+\guia{desarrollar}{\cite[§5]{ashby2003}. Anexo~\ref{an:relatividad}}
+\nota{Corrección de frecuencia: $-4.4647\times10^{-10}$.}
+\figprev{Python}{desfase de frecuencia del reloj según el radio orbital; comparar con la fig. 2 de Ashby}
+
+\subsection{Relatividad: púlsar binario de Hulse y Taylor y ondas gravitacionales}\label{caso:pulsar}
+\guia{\dato{[NIVEL]}}{\cite[cap. 9]{schutz2009}; \cite[§7.6 y §7.7]{carroll2014}. Anexo~\ref{an:relatividad}}
+\figprev{Python}{decaimiento orbital del púlsar binario}
+
+\subsection{Ingeniería mecánica: placa con un agujero circular}\label{caso:agujero}
+\guia{desarrollar}{\cite[§8.3]{malvern1969}. Anexo~\ref{an:medios}}
+\figprev{Python}{mapa de esfuerzos alrededor del agujero, solución de Kirsch}
+
+\subsection{Geotecnia: carga concentrada sobre un semiespacio (Boussinesq)}\label{caso:boussinesq}
+\guia{desarrollar}{\cite[§8.4]{malvern1969}. Anexo~\ref{an:medios}}
+\figprev{Python}{bulbo de presiones bajo la carga}
+
+\subsection{Neurociencia: señales EEG con CP}\label{caso:eeg}
+\guia{reseña breve}{\cite[§3.5]{kolda2009}. Anexo~\ref{an:descomposiciones}}
+\nota{Arreglo de tiempo, frecuencia y canal; mencionar su uso en crisis epilépticas. La fuente no da datos ni resultados.}
+
+\subsection{Aprendizaje automático: sistemas de recomendación}\label{caso:recomendacion}
+\guia{desarrollar}{\cite[sec. IX-D]{sidiropoulos2017}. Anexo~\ref{an:descomposiciones}}
+\nota{Alternativa: reconocimiento facial con TensorFaces \cite[§4.4]{kolda2009}. \dato{[DECISIÓN: conjunto de datos para el ejemplo]}}
+\figprev{Python}{error de CP según el rango y factores obtenidos}
+
+\subsection{Física cuántica: el estado AKLT como MPS}\label{caso:aklt}
+\guia{\dato{[NIVEL]}}{\cite[§5.1.2]{orus2014}. Anexo~\ref{an:redes}}
+\figprev{TikZ}{diagrama del MPS}
+
+% ============================================================
+\section{Discusión}\label{sec:discusion}
+
+\subsection{El tensor geométrico frente al arreglo de datos}
+\nota{Qué se conserva al cambiar de base.}
+
+\subsection{Puentes entre áreas}
+\nota{Del esfuerzo de Cauchy al tensor energía-momento; de la descomposición espectral a CP y Tucker; de Tucker a las redes tensoriales.}
+\figprev{TikZ}{mapa de relaciones entre áreas}
+
+\subsection{Alcance y limitaciones}
+\nota{La historia del cálculo tensorial se apoya en un solo artículo (Cogliati) y no cubre a Voigt ni a Grossmann; el caso~\ref{caso:eeg} se basa en una fuente secundaria.}
+
+% ============================================================
+\section{Conclusiones}\label{sec:conclusiones}
+
+% ============================================================
+\begin{thebibliography}{99}
+\addcontentsline{toc}{section}{\refname}
+% Orden alfabético y citas numéricas; el estilo definitivo está por decidir.
+
+\bibitem{ashby2003} N. Ashby, «Relativity in the Global Positioning System», \emph{Living Reviews in Relativity}, vol. 6, n.º 1, 2003.
+
+\bibitem{bowenwang1} R. M. Bowen y C.-C. Wang, \emph{Introduction to Vectors and Tensors}, vol. 1: \emph{Linear and Multilinear Algebra}, actualizado en 2010.
+
+\bibitem{bowenwang2} R. M. Bowen y C.-C. Wang, \emph{Introduction to Vectors and Tensors}, vol. 2: \emph{Vector and Tensor Analysis}.
+
+\bibitem{carroll2014} S. M. Carroll, \emph{Spacetime and Geometry}, Pearson New International Edition, Pearson, 2014.
+
+\bibitem{cogliati2024} A. Cogliati, «Some remarks on the history of Ricci's absolute differential calculus», \emph{Archive for History of Exact Sciences}, vol. 78, pp. 717--761, 2024. \url{https://doi.org/10.1007/s00407-024-00336-2}
+
+\bibitem{itskov2007} M. Itskov, \emph{Tensor Algebra and Tensor Analysis for Engineers: With Applications to Continuum Mechanics}, Springer, 2007.
+
+\bibitem{kolda2009} T. G. Kolda y B. W. Bader, «Tensor Decompositions and Applications», \emph{SIAM Review}, vol. 51, n.º 3, pp. 455--500, 2009. \url{https://doi.org/10.1137/07070111X}
+
+\bibitem{malvern1969} L. E. Malvern, \emph{Introduction to the Mechanics of a Continuous Medium}, Prentice-Hall, 1969.
+
+\bibitem{orus2014} R. Orús, «A Practical Introduction to Tensor Networks: Matrix Product States and Projected Entangled Pair States», arXiv:1306.2164v3, 2014. \url{https://arxiv.org/abs/1306.2164}
+
+\bibitem{schutz2009} B. F. Schutz, \emph{A First Course in General Relativity}, 2.ª ed., Cambridge University Press, 2009.
+
+\bibitem{sidiropoulos2017} N. D. Sidiropoulos, L. De Lathauwer, X. Fu, K. Huang, E. E. Papalexakis y C. Faloutsos, «Tensor Decomposition for Signal Processing and Machine Learning», \emph{IEEE Transactions on Signal Processing}, 2017. \url{https://doi.org/10.1109/TSP.2017.2690524}
+
+\bibitem{wald1984} R. M. Wald, \emph{General Relativity}, University of Chicago Press, 1984.
+
+\end{thebibliography}
+
+% ============================================================
+\clearpage
+\begin{appendices}
+
+\section{Complementos de álgebra y geometría}\label{an:complementos}
+
+\subsection{Conjuntos, grupos, anillos, matrices y determinantes}
+\guia{mencionar}{\cite[caps. 0 a 2, 4 y 5]{bowenwang1}}
+
+\subsection{Descomposición espectral de endomorfismos arbitrarios}
+\guia{sintetizar}{\cite[§29 y §30]{bowenwang1}}
+
+\subsection{Teorema de Frobenius, difeomorfismos y vectores de Killing}
+\guia{sintetizar}{\cite[§50]{bowenwang2}; \cite[§3.8, ap. A y B]{carroll2014}; \cite[ap. B y C]{wald1984}}
+
+\subsection{Ecuaciones de Gauss y Codazzi, superficies mínimas}
+\guia{sintetizar}{\cite[§58 a §62]{bowenwang2}}
+
+\subsection{Grupos continuos clásicos y aplicación exponencial}
+\guia{mencionar}{\cite[cap. 12]{bowenwang2}}
+
+\subsection{Espacios topológicos, densidades tensoriales y transformaciones conformes}
+\guia{mencionar}{\cite[ap. A y D]{wald1984}; \cite[§2.8 y ap. G]{carroll2014}}
+
+% ------------------------------------------------------------
+\section{Funciones tensoriales}\label{an:funciones}
+
+\subsection{Funciones isótropas y anisótropas; derivadas}
+\guia{sintetizar}{\cite[cap. 6]{itskov2007}}
+
+\subsection{Funciones analíticas y representación cerrada}
+\guia{sintetizar}{\cite[cap. 7]{itskov2007}}
+
+\subsection{Hiperelasticidad: materiales de Mooney-Rivlin y Ogden}
+\guia{sintetizar}{\cite[§6.1]{itskov2007}}
+
+% ------------------------------------------------------------
+\section{Relatividad y gravitación}\label{an:relatividad}
+
+\subsection{Relatividad especial, Maxwell y tensor energía-momento}
+\guia{desarrollar}{\cite[caps. 1 a 4]{schutz2009}; \cite[cap. 1]{carroll2014}; \cite[§4.2]{wald1984}}
+\figprev{TikZ}{conos de luz}
+
+\subsection{Variedades, conexión, geodésicas y curvatura}
+\guia{desarrollar}{\cite[caps. 5 y 6]{schutz2009}; \cite[caps. 2 y 3]{carroll2014}; \cite[caps. 2 y 3]{wald1984}}
+
+\subsection{Ecuaciones de Einstein y límite newtoniano}
+\guia{desarrollar}{\cite[caps. 7 y 8]{schutz2009}; \cite[cap. 4]{carroll2014}; \cite[cap. 4]{wald1984}}
+
+\subsection{Solución de Schwarzschild, estrellas y pruebas experimentales}
+\guia{sintetizar}{\cite[caps. 10 y 11]{schutz2009}; \cite[cap. 5]{carroll2014}; \cite[cap. 6]{wald1984}}
+\figprev{Python, con versión interactiva}{órbitas y precesión en Schwarzschild}
+
+\subsection{Ondas gravitacionales}
+\guia{sintetizar}{\cite[cap. 9]{schutz2009}; \cite[cap. 7]{carroll2014}; \cite[§4.4]{wald1984}}
+
+\subsection{Agujeros negros generales}
+\guia{sintetizar}{\cite[§11.3 a §11.5]{schutz2009}; \cite[cap. 6]{carroll2014}; \cite[cap. 12]{wald1984}}
+
+\subsection{Cosmología}
+\guia{sintetizar}{\cite[cap. 12]{schutz2009}; \cite[cap. 8]{carroll2014}; \cite[cap. 5]{wald1984}}
+\figprev{Python}{factor de escala del universo según el modelo}
+
+\subsection{Temas avanzados}
+\guia{mencionar}{\cite[caps. 7 a 11, 13, 14 y ap. E]{wald1984}; \cite[cap. 9, ap. F y H]{carroll2014}}
+\nota{Estructura causal, singularidades, valor inicial, espinores y campos cuánticos.}
+\figprev{TikZ}{diagramas causales}
+
+\subsection{Relatividad en el GPS: efecto Sagnac, tiempo coordenado y relojes}
+\guia{desarrollar}{\cite[§2 a §5]{ashby2003}}
+
+% ------------------------------------------------------------
+\section{Mecánica de medios continuos}\label{an:medios}
+
+\subsection{Tensor de esfuerzos, esfuerzos principales y círculos de Mohr}
+\guia{desarrollar}{\cite[cap. 3]{malvern1969}}
+\figprev{TikZ}{cubo de esfuerzos}
+\figprev{Python, con versión interactiva}{círculo de Mohr al girar el plano}
+
+\subsection{Deformación infinitesimal y finita, tasa de deformación y compatibilidad}
+\guia{desarrollar}{\cite[cap. 4]{malvern1969}}
+
+\subsection{Descomposición polar y deformaciones generalizadas}
+\guia{sintetizar}{\cite[§4.6]{malvern1969}; \cite[§8.1 a §8.5]{itskov2007}}
+
+\subsection{Balance de masa, momento y energía; entropía}
+\guia{desarrollar}{\cite[cap. 5]{malvern1969}}
+
+\subsection{Leyes constitutivas: elasticidad, viscoelasticidad y plasticidad}
+\guia{sintetizar}{\cite[cap. 6]{malvern1969}; \cite[§8.6]{itskov2007}}
+
+\subsection{Mecánica de fluidos y ecuaciones de Navier-Stokes}
+\guia{sintetizar}{\cite[cap. 7]{malvern1969}}
+
+\subsection{Elasticidad lineal: soluciones de los casos de aplicación}
+\guia{desarrollar}{\cite[cap. 8]{malvern1969}}
+\nota{Desarrolla los casos~\ref{caso:agujero} y~\ref{caso:boussinesq}.}
+
+\subsection{Láminas y placas}
+\guia{mencionar}{\cite[§3.3]{itskov2007}; \cite[§3.6]{malvern1969}}
+
+\subsection{Ecuaciones de campo en coordenadas curvilíneas}
+\guia{sintetizar}{\cite[ap. I.7, I.8 y II]{malvern1969}}
+
+% ------------------------------------------------------------
+\section{Descomposiciones tensoriales}\label{an:descomposiciones}
+\figprev{TikZ}{CP y Tucker como bloques}
+
+\subsection{Productos de Kronecker, Khatri-Rao y Hadamard}
+\guia{sintetizar}{\cite[§2.6]{kolda2009}; \cite[sec. II-C]{sidiropoulos2017}}
+
+\subsection{CP: rango, unicidad, aproximación de rango bajo y rango de borde}
+\guia{desarrollar}{\cite[§3]{kolda2009}; \cite[secs. III y IV]{sidiropoulos2017}}
+
+\subsection{Tucker y HOSVD}
+\guia{desarrollar}{\cite[§4]{kolda2009}; \cite[sec. V]{sidiropoulos2017}}
+
+\subsection{Otras descomposiciones}
+\guia{mencionar}{\cite[§5]{kolda2009}; \cite[sec. VI]{sidiropoulos2017}}
+\nota{INDSCAL, PARAFAC2, CANDELINC, DEDICOM, PARATUCK2 y no negativas.}
+
+\subsection{Algoritmos: ALS, gradiente, restricciones y datos faltantes}
+\guia{sintetizar}{\cite[§3.4 y §4.2]{kolda2009}; \cite[sec. VII]{sidiropoulos2017}}
+
+\subsection{Cota de Cramér-Rao}
+\guia{mencionar}{\cite[sec. VIII]{sidiropoulos2017}}
+
+\subsection{Aplicaciones y software}
+\guia{sintetizar}{\cite[§3.5, §4.4 y §6]{kolda2009}; \cite[secs. IX y X]{sidiropoulos2017}}
+
+% ------------------------------------------------------------
+\section{Redes tensoriales}\label{an:redes}
+
+\subsection{Espacio de Hilbert, entrelazamiento y ley de área}
+\guia{sintetizar}{\cite[§3]{orus2014}}
+
+\subsection{Notación diagramática y contracción}
+\guia{desarrollar}{\cite[§4]{orus2014}}
+\figprev{TikZ}{diagramas de redes tensoriales}
+
+\subsection{MPS y PEPS: propiedades y ejemplos}
+\guia{desarrollar}{\cite[§5]{orus2014}}
+\figprev{TikZ}{diagramas de MPS y PEPS}
+
+\subsection{Cálculo de valores esperados}
+\guia{sintetizar}{\cite[§6]{orus2014}}
+
+\subsection{Estados fundamentales: optimización variacional y evolución en tiempo imaginario}
+\guia{sintetizar}{\cite[§7]{orus2014}}
+
+\end{appendices}
+
+\end{document}
