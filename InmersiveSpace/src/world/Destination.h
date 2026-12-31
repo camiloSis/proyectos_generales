@@ -14,12 +14,13 @@ struct Quantity {
     std::string text;  // listo para mostrar
 };
 
-enum class SceneType { Free, BlackHole, Quasar, Pulsar, Star, Nebula, System, Galaxy, Wormhole, Lookout, SaturnWormhole, Gargantua, WaterPlanet, IcePlanet, Tesseract };
+enum class SceneType { Free, BlackHole, Quasar, Pulsar, Star, Nebula, System, Galaxy, Wormhole, Lookout, SaturnWormhole, Gargantua, WaterPlanet, IcePlanet, Tesseract, SpinStation };
 
 // Los escenarios tienen clase propia (src/scenes); los demás tipos los construye Scene.
 inline bool isScenario(SceneType type) {
     return type == SceneType::Lookout || type == SceneType::SaturnWormhole || type == SceneType::Gargantua ||
-           type == SceneType::WaterPlanet || type == SceneType::IcePlanet || type == SceneType::Tesseract;
+           type == SceneType::WaterPlanet || type == SceneType::IcePlanet || type == SceneType::Tesseract ||
+           type == SceneType::SpinStation;
 }
 
 struct PlanetSpec {

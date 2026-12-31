@@ -32,9 +32,9 @@ cmake --build build -j
 | F | Apagar o encender el motor (caída libre) |
 | Clic izquierdo | Disparar (se puede mantener) |
 | E | Acción del escenario, si tiene (la indica la barra inferior) |
-| R | En Gargantúa con rotación: modo película o realista |
+| R | En Gargantúa con rotación: modo película o realista; en la estación giratoria: a pie o desde el eje |
 | Flechas izq. / der. | Giro del agujero negro, en Gargantúa con rotación; largo del túnel, en el gusano junto a Saturno |
-| Flechas arriba / abajo | Radio del gusano junto a Saturno |
+| Flechas arriba / abajo | Radio del gusano junto a Saturno; fuerza del lanzamiento, en la estación giratoria |
 | D (toque corto) | En Gargantúa con rotación: giro a 0,99 y sin disco, para ver la sombra aplanada por un lado; otro toque lo deshace. Mantenida, desplaza la nave |
 | M | Menú de destinos |
 | N | Silenciar o activar el sonido |
@@ -134,7 +134,8 @@ Están en `assets/destinos.json`; se pueden agregar sin recompilar. Campos:
   hay un dato verificado. Opcionales: `prefijo`, `detalle` y `texto` (reemplaza a la cifra).
 - `hipotetico`: `true` para lo que nunca se ha observado.
 - `escena`: `tipo` (`agujero_negro`, `cuasar`, `pulsar`, `estrella`, `nebulosa`, `sistema`,
-  `galaxia`, `gusano`, `libre`, `mirador`, `gusano_saturno`, `gargantua`, `planeta_agua`, `planeta_hielo` o `teseracto`), `radio` y `llegada` en unidades del juego, `color`, y
+  `galaxia`, `gusano`, `libre`, `mirador`, `gusano_saturno`, `gargantua`, `planeta_agua`, `planeta_hielo`, `teseracto` o
+  `estacion_giratoria`), `radio` y `llegada` en unidades del juego, `color`, y
   opciones según el tipo. Para el aspecto: `celdas` y `actividad` (0 a 1) en estrellas;
   `haces`, `chorros`, `viento` y `campo` (0 a 1) en púlsares; `textura` en planetas
   (`oceano`, `desierto`, `luna`, `hielo`, `gas_calido`, `gas_azul`, `lava`, `venus`, `marte`,
@@ -214,6 +215,15 @@ recursos al llegar y los libera al salir.
   la misma malla (`TimeRoom`) dibujada con instancing; `timeroom.vs` mueve cada objeto según el
   instante de su celda. Cada paso a la derecha suma una hora; hacia arriba, un día; hacia el
   fondo, diez minutos. E cambia el paso del tiempo: normal, rápido, detenido o al revés.
+- **Estación giratoria:** se recorre a pie (WASD y Shift para correr), a escala 1 unidad = 1 m. Un
+  cilindro (`Habitat`) de 50 m de radio y 150 m de largo gira 4 veces por minuto: en el suelo se
+  sienten `ω²R` = 0,89 g, y al correr cambia: más a favor del giro y menos en contra. El clic
+  lanza una pelota a 30 m/s (de 10 a 40 con las flechas) y E alterna entre la vista que gira con la
+  estación y la inercial. En el aire la pelota (`SpinBall`) solo tiene inercia, así que va recta; la
+  estela guarda el ángulo de la estación en cada punto, y por eso la misma trayectoria se dibuja
+  curva desde dentro. Lanzada en horizontal a unos 21 m/s contra el giro, casi flota.
+  Las bases y el montículo están a las distancias reglamentarias. Licencias: no se calcula el aire,
+  que gira con la estación y desviaría un poco la pelota; de lejos la pelota se dibuja más grande.
 
 ## Cielos
 
@@ -227,4 +237,5 @@ por código. Los planetas de agua y de hielo tienen atmósfera propia, y el tese
 
 ## Estado
 
-Las 10 fases están terminadas, y el interior de los agujeros negros ya está integrado.
+Terminadas las 11 fases del juego, los escenarios inspirados en Interstellar (E1 a E7) y sus
+ampliaciones (N1 a N5).

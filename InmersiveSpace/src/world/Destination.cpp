@@ -113,7 +113,8 @@ SceneSpec readScene(const json& entry) {
         {"sistema", SceneType::System},   {"galaxia", SceneType::Galaxy},          {"gusano", SceneType::Wormhole},
         {"mirador", SceneType::Lookout}, {"gusano_saturno", SceneType::SaturnWormhole},
         {"gargantua", SceneType::Gargantua}, {"planeta_agua", SceneType::WaterPlanet},
-        {"planeta_hielo", SceneType::IcePlanet}, {"teseracto", SceneType::Tesseract}};
+        {"planeta_hielo", SceneType::IcePlanet}, {"teseracto", SceneType::Tesseract},
+        {"estacion_giratoria", SceneType::SpinStation}};
     SceneSpec scene;
     scene.type = lookUp(types, entry.at("tipo").get<std::string>());
     scene.shape = entry.value("forma", "");

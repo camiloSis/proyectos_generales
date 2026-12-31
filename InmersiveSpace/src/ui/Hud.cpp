@@ -74,10 +74,9 @@ void Hud::draw(const Simulation& simulation, const Destination& place, bool mute
 }
 
 void Hud::draw(const Scenario& scenario, const Destination& place, bool muted) const {
-    const Ship& ship = scenario.ship();
     for (const ScenarioLabel& label : scenario.labels()) drawLabel(label.text, label.position, label.radius, scenario.camera());
-    drawAim(ship.position() + ship.forward() * config::kAimDistance, scenario.camera());
-    drawGauges(ship, scenario.hull(), "", kText);
+    if (const auto target = scenario.aim()) drawAim(*target, scenario.camera());
+    if (scenario.piloting()) drawGauges(scenario.ship(), scenario.hull(), "", kText);
     drawFrame(place, scenario.status().c_str(), scenario.help(), muted);
     drawReadouts(scenario.readouts());
     drawMessage(scenario.message().c_str(), 104.0f);  // bajo el panel, que aquí puede ser ancho

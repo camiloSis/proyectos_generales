@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -50,6 +51,8 @@ public:
     // Para los instrumentos.
     virtual const Ship& ship() const = 0;
     virtual const Camera3D& camera() const = 0;
+    virtual bool piloting() const { return true; }  // si no, sin panel de vuelo
+    virtual std::optional<Vector3> aim() const;     // punto que marca la mira
     virtual float hull() const { return 100.0f; }  // de 0 a config::kMaxHull
     virtual std::string status() const { return {}; }   // línea bajo el nombre del lugar
     virtual std::string message() const { return {}; }  // aviso destacado

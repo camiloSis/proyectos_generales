@@ -12,7 +12,7 @@ Nave de exploración del universo en 3D. El propósito es visitar objetos astron
 
 ## Estructura
 - `src/main.cpp` solo crea `Game` y lo ejecuta.
-- `src/core` (Game, Simulation, Config.h, AssetManager, ShaderMaterial, ChaseCamera, Input), `src/entities` (Ship, Projectile, Asteroid), `src/world` (Universe, BodyPainter, StarField, Planet, Galaxy, Skybox, Destination, Scene, SpriteCloud, SkyCapture, GravityLens, Kerr, Ocean, Terrain, FrozenClouds, Snowfall, SkyPair, SkyPhotos, Frustum, TimeRoom, TimeGrid, MeshBuilder, RingShip), `src/systems` (Collision, Gravity, Tide, HoleFlight, MissionClock, Debris, FrameBudget, Particles, Audio, PostProcess), `src/ui` (HUD, DestinationMenu, Fonts).
+- `src/core` (Game, Simulation, Config.h, AssetManager, ShaderMaterial, ChaseCamera, Input), `src/entities` (Ship, Projectile, Asteroid), `src/world` (Universe, BodyPainter, StarField, Planet, Galaxy, Skybox, Destination, Scene, SpriteCloud, SkyCapture, GravityLens, Kerr, Ocean, Terrain, FrozenClouds, Snowfall, SkyPair, SkyPhotos, Frustum, TimeRoom, TimeGrid, MeshBuilder, RingShip, Habitat), `src/systems` (Collision, Gravity, Tide, HoleFlight, MissionClock, SpinBall, Debris, FrameBudget, Particles, Audio, PostProcess), `src/ui` (HUD, DestinationMenu, Fonts).
 - `src/scenes`: escenarios inspirados en Interstellar. `Scenario` es la interfaz (constructor carga, destructor libera), `FlightScenario` la base con nave y cámara, y `makeScenario` los crea. `Game` usa el escenario en vez de `Simulation` mientras se visita.
 - `assets/`: solo licencias libres, registradas en `assets/CREDITOS.md`.
 
@@ -78,4 +78,4 @@ Mismas reglas. Una a la vez y esperando confirmación.
 - N2 (lista). Gargantúa con rotación: tecla R, "película" (sin Doppler, disco tenue en temperatura, sombra simétrica) o "realista" (Doppler, disco más caliente, spin alto). Masa de 100 millones de soles en `destinos.json`, usada por el HUD y las escalas. Con Kerr, sombra aplastada de un lado; con spin 0, circular.
 - N3 (lista). Planeta de agua (`MissionClock`, en `Game`): HUD con tiempo de la nave y de la Tierra; 1 hora = 7 años (1 min = 42,6 días). Solo corre dentro de la escena y se conserva al salir. Olas de más de 1 km a escala de la nave.
 - N4 (lista). Nave en anillo propia (`RingShip`), generada por código e inspirada en la Endurance: radio 32 m, una vuelta cada 11,4 s (cerca de 1 g), en órbita junto a Saturno frente al gusano. Gira con `GetFrameTime()`; el HUD muestra la gravedad simulada.
-- N5. Estación giratoria (escena nueva): cilindro de 50 m de radio a 4 vueltas por minuto (0,9 g) con campo de béisbol. Pelota a unos 30 m/s, recta en el sistema inercial y curva desde dentro; tecla para alternar la vista, con estela.
+- N5 (lista). Estación giratoria (`SpinStation`, escena nueva, a pie): cilindro de 50 m de radio a 4 vueltas por minuto (0,9 g) con campo de béisbol. Pelota a unos 30 m/s, recta en el sistema inercial y curva desde dentro; tecla para alternar la vista, con estela.

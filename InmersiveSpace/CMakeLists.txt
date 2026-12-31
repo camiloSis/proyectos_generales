@@ -47,6 +47,7 @@ add_executable(juego_naves
     src/scenes/Lookout.cpp
     src/scenes/SaturnWormhole.cpp
     src/scenes/Scenario.cpp
+    src/scenes/SpinStation.cpp
     src/scenes/Tesseract.cpp
     src/scenes/WaterPlanet.cpp
     src/systems/Audio.cpp
@@ -54,6 +55,7 @@ add_executable(juego_naves
     src/systems/Debris.cpp
     src/systems/FrameBudget.cpp
     src/systems/Gravity.cpp
+    src/systems/SpinBall.cpp
     src/systems/HoleFlight.cpp
     src/systems/MissionClock.cpp
     src/systems/Particles.cpp
@@ -69,6 +71,7 @@ add_executable(juego_naves
     src/world/Frustum.cpp
     src/world/GravityLens.cpp
     src/world/Kerr.cpp
+    src/world/Habitat.cpp
     src/world/MeshBuilder.cpp
     src/world/Noise.cpp
     src/world/Ocean.cpp

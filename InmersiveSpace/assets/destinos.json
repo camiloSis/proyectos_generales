@@ -1810,6 +1810,26 @@
       "fuentes": [],
       "nota": "Representación artística, no física. Un teseracto es un cubo de cuatro dimensiones; aquí la cuarta se imagina como el tiempo, repartido entre los tres ejes del espacio.",
       "hipotetico": true
+    },
+    {
+      "nombre": "Estación giratoria",
+      "categoria": "Inspirados en Interstellar",
+      "descripcion": "Un pueblo y un campo de béisbol en la pared interior de un cilindro que gira. Camina, lanza una pelota y cambia de vista con E: desde dentro se curva; desde fuera va recta.",
+      "distancia": null,
+      "masa": null,
+      "radio": null,
+      "escena": {
+        "tipo": "estacion_giratoria",
+        "panoramas": {
+          "este": "panorama_via_lactea.jpg"
+        }
+      },
+      "fuentes": [
+        "https://www.nss.org/settlement/nasa/75SummerStudy/Chapt3.html",
+        "https://www.mlb.com/glossary/rules/field-dimensions"
+      ],
+      "nota": "Lugar de ficción. La gravedad simulada y el vuelo de la pelota salen del giro real de un cilindro de 50 m de radio a 4 vueltas por minuto. No se calcula el aire, que gira con la estación y desviaría un poco la pelota. Las bases y el montículo están a las distancias reglamentarias; el campo es algo más corto que uno profesional. De lejos la pelota se dibuja más grande.",
+      "hipotetico": true
     }
   ]
 }
