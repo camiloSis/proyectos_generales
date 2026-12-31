@@ -6,6 +6,7 @@
 // Longitudes en radios de Schwarzschild.
 uniform samplerCube skyHere;
 uniform float time;
+uniform float stillness;  // 1: observador quieto; 0: en caida libre (dentro del horizonte, siempre)
 
 uniform int hasDisc;
 uniform vec3 discAxis;
@@ -14,6 +15,8 @@ uniform float discInner;
 uniform float discOuter;
 uniform vec3 discColor;
 uniform float discRate;  // radianes por segundo en el borde interior
+uniform int cinematic;   // vetas finas y color segun la distancia
+uniform float shifting;  // 0: sin corrimiento de color ni de brillo
 uniform vec4 hotSpot;    // materia recien caida: posicion y brillo
 uniform float halo;      // resplandor de un cuasar
 
@@ -44,6 +47,11 @@ float swirl(float r, float angle, float phase, float detail) {
     return coarse * 0.6 + mix(0.5, noise(vec3(p.xy * 9.0, s * 46.0)), detail) * 0.4;
 }
 
+// Vueltas respecto al borde interior: la fisica del juego (Paczynski-Wiita).
+float orbitPace(float r) { return 3.4641 / (sqrt(r) * (r - 1.0)); }
+
+#include "filmdisc.glsl"
+
 // Color y opacidad del disco donde lo cruza el rayo. travel: direccion del
 // rayo trazado, medida por un observador quieto en ese punto.
 vec4 discGas(vec3 p, vec3 travel, float observerRate, float pixel) {
@@ -56,17 +64,19 @@ vec4 discGas(vec3 p, vec3 travel, float observerRate, float pixel) {
     float smear = pixel / max(abs(dot(travel, discAxis)), 0.02) * 46.0 / discOuter;
     float detail = 1.0 - smoothstep(0.25, 1.2, smear);
 
+    // Orbita circular: a 3 radios el gas va a la mitad de la velocidad de la luz.
+    float beta = sqrt(0.5 / (r - 1.0));
+    vec3 motion = cross(discAxis, out1);
+    float doppler = sqrt(1.0 - beta * beta) / (1.0 + beta * dot(travel, motion));
+    // Incluye el corrimiento gravitatorio. Al borde de la zona negra tiende a infinito: se limita.
+    float shift = min(doppler * sqrt(1.0 - 1.0 / r) / observerRate, 3.0);
+    if (cinematic == 1) return filmGas(r, angle, pixel / max(abs(dot(travel, discAxis)), 0.02), mix(1.0, shift, shifting));
+
     // Dos fases alternadas: el remolino no se enrolla sin limite.
     float cycle = 9.0;  // radianes que gira el borde interior en cada fase
     float a = fract(time * discRate / cycle);
     float b = fract(a + 0.5);
     float gas = mix(swirl(r, angle, a * cycle, detail), swirl(r, angle, b * cycle + 3.0, detail), abs(2.0 * a - 1.0));
-
-    // Orbita circular: a 3 radios el gas va a la mitad de la velocidad de la luz.
-    float beta = sqrt(0.5 / (r - 1.0));
-    vec3 motion = cross(discAxis, out1);
-    float doppler = sqrt(1.0 - beta * beta) / (1.0 + beta * dot(travel, motion));
-    float shift = doppler * sqrt(1.0 - 1.0 / r) / observerRate;  // incluye el corrimiento gravitatorio
 
     // Perfil de disco delgado: se apaga en el borde interior y decae hacia afuera.
     float x = discInner / r;
@@ -90,15 +100,26 @@ void main() {
     vec3 direction = normalize(ray);
     float D = length(toCenter);
     vec3 outward = -toCenter / D;
-    float inwardCos = -dot(direction, outward);
-    vec3 across = direction + outward * inwardCos;
+    // Aberracion: de la mirada de este observador a la de quien cae libremente desde el
+    // infinito (Painleve-Gullstrand), que vale a los dos lados del horizonte.
+    float fall = sqrt(1.0 / D);
+    float w = D > 1.0 ? stillness * fall : 0.0;
+    float slow = sqrt(1.0 - w * w);
+    float seenCos = dot(direction, outward);
+    vec3 look = normalize(outward * (seenCos - w) + (direction - outward * seenCos) * slow);
+    float inwardCos = -dot(look, outward);
+    vec3 across = look + outward * inwardCos;
     float sine = max(length(across), 1e-4);
     vec3 sideways = across / sine;  // con outward forma el plano del rayo
 
-    // Condicion inicial de un observador quieto a distancia D.
-    float rate = sqrt(max(1.0 - 1.0 / D, 1e-3));
+    // Energia del foton si quien cae lo mide con frecuencia 1. Con energy <= 0 (solo dentro)
+    // no puede llegar luz de fuera desde esa direccion.
+    float energy = 1.0 - fall * inwardCos;
+    bool lit = energy > 1e-4;
+    float rate = max(energy, 1e-4) * slow / (1.0 - w * inwardCos);  // energia / frecuencia observada
     float u = 1.0 / D;
-    float du = inwardCos * rate / (D * sine);
+    float du = (inwardCos - fall) / (D * sine);
+    float conserved = pow(energy / (D * sine), 2.0);  // du^2 + u^2 - u^3
     float phi = 0.0;
 
     // El rayo cruza el plano del disco cada media vuelta.
@@ -115,14 +136,17 @@ void main() {
     vec3 axis = star.w > 0.0 ? normalize(star.xyz) : vec3(0.0);
     float squeeze = 1.0 / starStretch - 1.0;
 
-    for (int i = 0; i < MAX_STEPS; i++) {
-        float h = min(MAX_TURN, MAX_RISE / max(abs(du), 1e-3));
+    for (int i = 0; i < MAX_STEPS && lit; i++) {
+        float h = min(MAX_TURN, MAX_RISE * max(u, 1.0) / max(abs(du), 1e-3));
         float k1 = bend(u);
         float u2 = u + 0.5 * h * du, d2 = du + 0.5 * h * k1, k2 = bend(u2);
         float u3 = u + 0.5 * h * d2, d3 = du + 0.5 * h * k2, k3 = bend(u3);
         float u4 = u + h * d3, d4 = du + h * k3, k4 = bend(u4);
         float nextU = u + h / 6.0 * (du + 2.0 * d2 + 2.0 * d3 + d4);
         float nextDu = du + h / 6.0 * (k1 + 2.0 * k2 + 2.0 * k3 + k4);
+
+        // Dentro del horizonte du^2 y u^3 son enormes y casi iguales: 32 bits no alcanzan.
+        if (nextU > 1.0 && nextDu < 0.0) nextDu = -sqrt(conserved + nextU * nextU * (nextU - 1.0));
 
         // u = 0 es el infinito.
         escaped = nextU <= 0.0;
@@ -202,7 +226,7 @@ void main() {
     } else if (hit < 0.0) {
         hit = D + 0.9;  // sombra: tapa lo que hay detras, no el chorro de este lado
     }
-    float edge = sine * D / (2.6 * rate);  // 1 en el borde de la sombra
+    float edge = sine * D / (2.6 * max(energy, 1e-4));  // 1 en el borde de la sombra
     if (escaped && inwardCos > 0.0) color += open * discColor * halo * exp((1.0 - max(edge, 1.0)) * 0.55);
     finalColor = vec4(clamp(color, 0.0, 30.0), 1.0);
     gl_FragDepth = hit < 0.0 ? 1.0 : depthOf(direction, hit);

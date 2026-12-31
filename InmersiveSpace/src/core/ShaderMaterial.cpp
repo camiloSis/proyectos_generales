@@ -16,6 +16,11 @@ ShaderMaterial::~ShaderMaterial() {
     UnloadMaterial(material_);
 }
 
+void ShaderMaterial::drawInstanced(const Mesh& mesh, const std::vector<Matrix>& instances) const {
+    if (!ready_ || instances.empty()) return;
+    DrawMeshInstanced(mesh, material_, instances.data(), static_cast<int>(instances.size()));
+}
+
 void ShaderMaterial::send(const char* name, const void* value, int type) const {
     if (!ready_) return;
     auto it = locations_.find(name);

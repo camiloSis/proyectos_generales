@@ -302,7 +302,7 @@ void DestinationMenu::drawCard(const Layout& area) const {
         y += 23.0f;
     }
     y += 10.0f;
-    if (d.scene.type != SceneType::Free) {
+    if (d.scene.type != SceneType::Free && !isScenario(d.scene.type)) {
         const struct {
             const char* label;
             const Quantity& value;

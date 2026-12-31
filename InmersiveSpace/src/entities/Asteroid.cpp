@@ -219,7 +219,7 @@ void AsteroidField::shift(Vector3 offset) {
     zone_.light += offset;
 }
 
-void AsteroidField::draw(const Camera3D& camera, Vector4 lens) {
+void AsteroidField::draw(const Camera3D& camera, Vector4 lens, float size) {
     const Vector3 forward = Vector3Normalize(camera.target - camera.position);
     for (std::vector<Matrix>& list : transforms_) list.clear();
 
@@ -237,7 +237,7 @@ void AsteroidField::draw(const Camera3D& camera, Vector4 lens) {
         const float grow = orbiting_ ? std::min(asteroid.age / kGrowTime, 1.0f)
                                      : std::min((1.0f - Vector3Length(offset) / range_) / (1.0f - kFadeStart), 1.0f);
         if (grow <= 0.0f) continue;
-        const float scale = asteroid.radius * grow;
+        const float scale = asteroid.radius * grow * size;
         Matrix shape = MatrixMultiply(MatrixScale(scale, scale, scale),
                                       QuaternionToMatrix(QuaternionFromAxisAngle(asteroid.axis, asteroid.angle)));
         if (orbiting_ && zone_.tideRadius > 0.0f) {

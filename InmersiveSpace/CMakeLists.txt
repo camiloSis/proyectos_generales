@@ -24,6 +24,8 @@ FetchContent_Declare(json
     URL_HASH SHA256=42f6e95cad6ec532fd372391373363b62a14af6d771056dbfc86160e6dfff7aa
     SYSTEM)
 FetchContent_MakeAvailable(raylib json)
+# Los panoramas de assets/textures son JPG, que raylib trae desactivado.
+target_compile_definitions(raylib PRIVATE SUPPORT_FILEFORMAT_JPG=1)
 
 find_package(Threads REQUIRED)
 
@@ -39,11 +41,21 @@ add_executable(juego_naves
     src/entities/Projectile.cpp
     src/entities/Ship.cpp
     src/entities/ShipModel.cpp
+    src/scenes/FlightScenario.cpp
+    src/scenes/Gargantua.cpp
+    src/scenes/IcePlanet.cpp
+    src/scenes/Lookout.cpp
+    src/scenes/SaturnWormhole.cpp
+    src/scenes/Scenario.cpp
+    src/scenes/Tesseract.cpp
+    src/scenes/WaterPlanet.cpp
     src/systems/Audio.cpp
     src/systems/Collision.cpp
     src/systems/Debris.cpp
     src/systems/FrameBudget.cpp
     src/systems/Gravity.cpp
+    src/systems/HoleFlight.cpp
+    src/systems/MissionClock.cpp
     src/systems/Particles.cpp
     src/systems/PostProcess.cpp
     src/systems/Tide.cpp
@@ -53,16 +65,28 @@ add_executable(juego_naves
     src/ui/Hud.cpp
     src/world/BodyPainter.cpp
     src/world/Destination.cpp
+    src/world/FrozenClouds.cpp
+    src/world/Frustum.cpp
     src/world/GravityLens.cpp
+    src/world/Kerr.cpp
+    src/world/MeshBuilder.cpp
     src/world/Noise.cpp
+    src/world/Ocean.cpp
     src/world/Scene.cpp
     src/world/SkyCapture.cpp
+    src/world/SkyPair.cpp
+    src/world/SkyPhotos.cpp
+    src/world/RingShip.cpp
     src/world/Skybox.cpp
+    src/world/Snowfall.cpp
     src/world/Planet.cpp
     src/world/Galaxy.cpp
     src/world/SoftDot.cpp
     src/world/SpriteCloud.cpp
     src/world/StarField.cpp
+    src/world/Terrain.cpp
+    src/world/TimeGrid.cpp
+    src/world/TimeRoom.cpp
     src/world/Universe.cpp)
 target_include_directories(juego_naves PRIVATE src)
 target_compile_options(juego_naves PRIVATE -Wall -Wextra -Wpedantic -Wshadow)

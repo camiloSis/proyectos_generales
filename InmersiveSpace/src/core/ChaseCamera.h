@@ -14,6 +14,7 @@ public:
     void snap(const Ship& ship);
     void shake(float amount);  // 0 a 1; se acumula y se calma sola
     void widen(float degrees);  // suma al campo de visión normal
+    void raise(float height);  // sube la vista entera, para no hundirla en el suelo
     const Camera3D& view() const { return camera_; }
 
 private:

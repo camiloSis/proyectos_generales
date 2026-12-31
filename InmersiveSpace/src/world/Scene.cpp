@@ -113,7 +113,13 @@ void Scene::build(const Destination& destination, unsigned int seed) {
     rng_.seed(seed);
 
     switch (type_) {
-        case SceneType::Free: break;
+        case SceneType::Free:
+        case SceneType::Lookout:
+        case SceneType::SaturnWormhole:
+        case SceneType::Gargantua:
+        case SceneType::WaterPlanet:
+        case SceneType::IcePlanet:
+        case SceneType::Tesseract: break;
         case SceneType::BlackHole:
         case SceneType::Quasar: addCentral(destination, Look::BlackHole); break;
         case SceneType::Pulsar: addCentral(destination, Look::NeutronStar); break;
@@ -572,7 +578,7 @@ void Scene::drawOrbitsAndDust() const {
     rlEnableDepthMask();
 }
 
-void Scene::drawBeams(const BodyPainter& painter) const {
+void Scene::drawBeams(const BodyPainter& painter, float opacity) const {
     const Vector3 discUp = Vector3RotateByQuaternion(kUp, discRotation(type_));
     painter.beginBeams();
     for (const Body& body : bodies_) {
@@ -585,7 +591,7 @@ void Scene::drawBeams(const BodyPainter& painter) const {
             } else if (body.jets) {
                 const float length = type_ == SceneType::Quasar ? 20.0f : 14.0f;
                 painter.beam(position + discUp * (r * 1.1f * s), discUp * s, r * length, r * 0.3f, r * 1.7f,
-                             withAlpha({135, 170, 255, 255}, 0.95f), 1);
+                             withAlpha({135, 170, 255, 255}, 0.95f * opacity), 1);
             }
             if (body.beams) {
                 const Vector3 axis = beamDirection(body);
@@ -621,7 +627,7 @@ void Scene::drawBeams(const BodyPainter& painter) const {
     painter.endBeams();
 }
 
-void Scene::drawLights(const Camera3D& camera, const BodyPainter& painter) const {
+void Scene::drawLights(const Camera3D& camera, const BodyPainter& painter, float beams) const {
     if (type_ != SceneType::Galaxy) drawOrbitsAndDust();
     cloud_.draw(camera, center_);
     if (type_ == SceneType::Galaxy) drawOrbitsAndDust();
@@ -652,5 +658,5 @@ void Scene::drawLights(const Camera3D& camera, const BodyPainter& painter) const
         if (body.wind) painter.pulsarWind(position, tilt, r * 1.8f, r * 7.0f, withAlpha(body.color, 0.8f));
     }
 
-    drawBeams(painter);
+    if (beams > 0.0f) drawBeams(painter, beams);
 }

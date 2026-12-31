@@ -44,7 +44,12 @@ void Game::enter(State state) {
 void Game::update(float dt) {
     switch (state_) {
         case State::Flying:
-            simulation_.update(input_.poll(), dt);
+            clock_.advance(static_cast<double>(dt), scenario_ ? scenario_->earthPace() : 1.0);
+            if (scenario_) {
+                scenario_->update(input_.poll(), dt);
+            } else {
+                simulation_.update(input_.poll(), dt);
+            }
             if (IsKeyPressed(KEY_ESCAPE)) {
                 enter(State::Paused);
             } else if (IsKeyPressed(KEY_M)) {
@@ -72,8 +77,12 @@ void Game::updateAudio(float dt) {
     if (state_ != State::Menu && IsKeyPressed(KEY_N)) audio_.toggleMute();
     for (const SoundEvent& event : simulation_.sounds()) audio_.play(event);
     simulation_.clearSounds();
+    if (scenario_) {
+        for (const SoundEvent& event : scenario_->sounds()) audio_.play(event);
+        scenario_->clearSounds();
+    }
     const bool running = state_ == State::Flying || state_ == State::Traveling;
-    audio_.update(simulation_.ship().speed() / config::kTurboSpeed, running, dt);
+    audio_.update((scenario_ ? scenario_->ship() : simulation_.ship()).speed() / config::kTurboSpeed, running, dt);
 }
 
 void Game::updatePause() {
@@ -102,19 +111,32 @@ void Game::updateMenu() {
     }
 }
 
+void Game::arrive(const Destination& place) {
+    scenario_.reset();  // libera el anterior antes de cargar el siguiente
+    scenario_ = makeScenario(place.scene, simulation_.shared());
+    if (!scenario_) simulation_.arrive(place);
+}
+
 void Game::updateTravel(float dt) {
     travelTime_ += dt;
     const float half = config::kTravelTime / 2.0f;
     if (!arrived_ && travelTime_ >= half) {
         // Lo tapa el destello: el cambio no se ve.
-        simulation_.arrive(destinations_[static_cast<std::size_t>(next_)]);
+        arrive(destinations_[static_cast<std::size_t>(next_)]);
         current_ = next_;
         arrived_ = true;
     }
     const float progress = std::clamp(1.0f - std::fabs(travelTime_ - half) / half, 0.0f, 1.0f);
-    simulation_.updateTravel(progress * progress, dt);
+    const auto advance = [this](float warp, float step) {
+        if (scenario_) {
+            scenario_->travel(warp, step);
+        } else {
+            simulation_.updateTravel(warp, step);
+        }
+    };
+    advance(progress * progress, dt);
     if (travelTime_ >= config::kTravelTime) {
-        simulation_.updateTravel(0.0f, 0.0f);
+        advance(0.0f, 0.0f);
         enter(State::Flying);
     }
 }
@@ -122,13 +144,25 @@ void Game::updateTravel(float dt) {
 void Game::draw() {
     BeginDrawing();
     effects_.begin(config::kBackground);
-    simulation_.draw();
+    if (scenario_) {
+        scenario_->draw();
+    } else {
+        simulation_.draw();
+    }
     effects_.end();
     const Destination& place = destinations_[static_cast<std::size_t>(current_)];
-    switch (state_) {
-        case State::Flying: hud_.draw(simulation_, place, audio_.muted()); break;
-        case State::Paused:
+    const auto instruments = [&] {
+        if (scenario_) {
+            hud_.draw(*scenario_, place, audio_.muted());
+            if (scenario_->earthPace() > 1.0) hud_.drawClock(clock_);
+        } else {
             hud_.draw(simulation_, place, audio_.muted());
+        }
+    };
+    switch (state_) {
+        case State::Flying: instruments(); break;
+        case State::Paused:
+            instruments();
             drawPause();
             break;
         case State::Menu: menu_.draw(); break;
@@ -143,6 +177,10 @@ void Game::drawPause() const {
     DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f));
     fonts_.drawCentered("Pausa", centerX, centerY - 70.0f, 54.0f, kText, true);
     fonts_.drawCentered("Esc: continuar      M: destinos      N: sonido      Q: salir", centerX, centerY + 10.0f, 21.0f, kMuted);
+    if (clock_.lost() < 1.0) return;
+    const std::string lost = "En la Tierra han pasado " + MissionClock::describe(clock_.earth()) + "; a bordo, " +
+                             MissionClock::describe(clock_.ship()) + ".";
+    fonts_.drawCentered(lost.c_str(), centerX, centerY + 60.0f, 21.0f, kText);
 }
 
 void Game::drawTravel() const {

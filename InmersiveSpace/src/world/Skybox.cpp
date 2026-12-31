@@ -1,118 +1,146 @@
 #include "world/Skybox.h"
 
-#include <algorithm>
-#include <array>
-#include <cmath>
-#include <future>
-#include <random>
+#include <cstring>
 #include <vector>
 
 #include "core/AssetManager.h"
+#include "core/Config.h"
 #include "raymath.h"
 #include "rlgl.h"
-#include "world/Noise.h"
 
 namespace {
 
-constexpr int kFaceSize = 512;
-constexpr int kDustStars = 5000;
+constexpr int kFaceSize = 1024;
 
-// Dirección que corresponde a un punto (s, t en [-1, 1]) de cada cara del cubemap.
-Vector3 faceDirection(int face, float s, float t) {
-    switch (face) {
-        case 0: return Vector3Normalize({1.0f, -t, -s});
-        case 1: return Vector3Normalize({-1.0f, -t, s});
-        case 2: return Vector3Normalize({s, 1.0f, t});
-        case 3: return Vector3Normalize({s, -1.0f, -t});
-        case 4: return Vector3Normalize({s, -t, 1.0f});
-        default: return Vector3Normalize({-s, -t, -1.0f});
-    }
+RenderTexture2D loadTarget(int size, int format) {
+    RenderTexture2D target{};
+    target.id = rlLoadFramebuffer();
+    target.texture = {rlLoadTexture(nullptr, size, size, format, 1), size, size, 1, format};
+    rlFramebufferAttach(target.id, target.texture.id, RL_ATTACHMENT_COLOR_CHANNEL0, RL_ATTACHMENT_TEXTURE2D, 0);
+    return target;
 }
 
-Vector3 nebulaColor(Vector3 d, unsigned int seed, const SkyPalette& palette) {
-    const float warp = fractalNoise(d * 2.0f, 3, seed + 100);
-    const Vector3 p = d * 2.6f + Vector3{warp, -warp, warp} * 1.4f;
-    const float clouds = smoothRange(0.45f, 0.85f, fractalNoise(p, 5, seed));
-    const float hue = smoothRange(0.35f, 0.65f, fractalNoise(d * 1.5f, 2, seed + 200));
-
-    // Banda tipo Vía Láctea alrededor de un círculo máximo.
-    const float height = Vector3DotProduct(d, Vector3Normalize({0.35f, 0.9f, 0.25f}));
-    const float band = std::exp(-height * height * 14.0f);
-    const float bandDust = band * smoothRange(0.25f, 0.8f, fractalNoise(p * 1.7f, 4, seed + 300));
-
-    const Vector3 cloud = Vector3Lerp(palette.cold, palette.warm, hue);
-    return Vector3{4.0f, 4.0f, 11.0f} + cloud * clouds + palette.band * bandDust;
-}
-
-Image generateSky(unsigned int seed, const SkyPalette& palette) {
-    // Una cara por hilo: es lo más lento del arranque.
-    std::array<std::future<std::vector<Vector3>>, 6> faces;
-    for (int face = 0; face < 6; ++face) {
-        faces[static_cast<std::size_t>(face)] = std::async(std::launch::async, [=] {
-            std::vector<Vector3> colors;
-            colors.reserve(kFaceSize * kFaceSize);
-            for (int y = 0; y < kFaceSize; ++y) {
-                for (int x = 0; x < kFaceSize; ++x) {
-                    const float s = 2.0f * (static_cast<float>(x) + 0.5f) / kFaceSize - 1.0f;
-                    const float t = 2.0f * (static_cast<float>(y) + 0.5f) / kFaceSize - 1.0f;
-                    colors.push_back(nebulaColor(faceDirection(face, s, t), seed, palette));
-                }
-            }
-            return colors;
-        });
+// Dibuja las seis caras en la GPU, con sus reducciones: así las estrellas no parpadean
+// donde el cielo se ve comprimido. source: imagen de la que lee el shader, si usa alguna.
+Texture2D paintCubemap(Shader shader, const Texture2D* source, int format) {
+    // raylib espera los datos por nivel y, dentro de cada uno, por cara.
+    std::vector<RenderTexture2D> chain;
+    std::vector<std::size_t> starts;
+    std::size_t total = 0;
+    const auto bytes = [format](int size) { return static_cast<std::size_t>(GetPixelDataSize(size, size, format)); };
+    for (int size = kFaceSize; size >= 1; size /= 2) {
+        chain.push_back(loadTarget(size, format));
+        starts.push_back(total);
+        total += 6 * bytes(size);
     }
-    Image image = GenImageColor(kFaceSize, kFaceSize * 6, BLACK);
-    Color* pixels = static_cast<Color*>(image.data);
-    std::mt19937 rng(seed);
-    std::uniform_real_distribution<float> dither(0.0f, 1.0f);  // evita bandas en los degradados
+    std::vector<unsigned char> data(total);
+
+    const auto setInt = [&](const char* name, int value) {
+        SetShaderValue(shader, GetShaderLocation(shader, name), &value, SHADER_UNIFORM_INT);
+    };
+    const float side = static_cast<float>(kFaceSize);
+    SetShaderValue(shader, GetShaderLocation(shader, "size"), &side, SHADER_UNIFORM_FLOAT);
 
     for (int face = 0; face < 6; ++face) {
-        const std::vector<Vector3> colors = faces[static_cast<std::size_t>(face)].get();
-        for (int y = 0; y < kFaceSize; ++y) {
-            for (int x = 0; x < kFaceSize; ++x) {
-                const Vector3 c = colors[static_cast<std::size_t>(y * kFaceSize + x)];
-                const float noise = dither(rng);
-                const auto channel = [noise](float v) {
-                    return static_cast<unsigned char>(std::clamp(v + noise, 0.0f, 255.0f));
-                };
-                pixels[(face * kFaceSize + y) * kFaceSize + x] = {channel(c.x), channel(c.y), channel(c.z), 255};
+        setInt("face", face);
+        for (std::size_t level = 0; level < chain.size(); ++level) {
+            const int size = chain[level].texture.width;
+            setInt("level", static_cast<int>(level));
+            BeginTextureMode(chain[level]);
+            rlDisableColorBlend();
+            BeginShaderMode(shader);
+            const Texture2D* input = level > 0 ? &chain[level - 1].texture : source;
+            if (input != nullptr) {
+                DrawTexturePro(*input, {0.0f, 0.0f, static_cast<float>(input->width), static_cast<float>(input->height)},
+                               {0.0f, 0.0f, static_cast<float>(size), static_cast<float>(size)}, {0.0f, 0.0f}, 0.0f, WHITE);
+            } else {
+                DrawRectangle(0, 0, size, size, WHITE);
             }
+            EndShaderMode();
+            rlEnableColorBlend();
+            EndTextureMode();
+            void* pixels = rlReadTexturePixels(chain[level].texture.id, size, size, format);
+            if (pixels == nullptr) continue;
+            std::memcpy(data.data() + starts[level] + static_cast<std::size_t>(face) * bytes(size), pixels, bytes(size));
+            MemFree(pixels);
         }
     }
+    const int levels = static_cast<int>(chain.size());
+    for (const RenderTexture2D& target : chain) UnloadRenderTexture(target);
+    return {rlLoadTextureCubemap(data.data(), kFaceSize, format, levels), kFaceSize, kFaceSize, levels, format};
+}
 
-    std::uniform_int_distribution<int> anyPixel(0, kFaceSize * kFaceSize * 6 - 1);
-    std::uniform_int_distribution<int> glow(35, 150);
-    for (int i = 0; i < kDustStars; ++i) {
-        Color& pixel = pixels[anyPixel(rng)];
-        const int light = glow(rng);
-        const auto add = [light](unsigned char v) { return static_cast<unsigned char>(std::min(v + light, 255)); };
-        pixel = {add(pixel.r), add(pixel.g), add(pixel.b), 255};
+Texture2D generateSky(unsigned int seed, const SkyPalette& palette) {
+    const Shader shader = assets::loadShader("", "skygen");
+    if (shader.id == rlGetShaderIdDefault()) return {};
+    const auto setColor = [&](const char* name, Vector3 value) {
+        const Vector3 color = value / 255.0f;
+        SetShaderValue(shader, GetShaderLocation(shader, name), &color, SHADER_UNIFORM_VEC3);
+    };
+    const int number = static_cast<int>(seed);
+    SetShaderValue(shader, GetShaderLocation(shader, "seed"), &number, SHADER_UNIFORM_INT);
+    setColor("cold", palette.cold);
+    setColor("warm", palette.warm);
+    setColor("band", palette.band);
+    // En coma flotante, para guardar brillos mayores que el blanco.
+    const Texture2D sky = paintCubemap(shader, nullptr, PIXELFORMAT_UNCOMPRESSED_R16G16B16A16);
+    UnloadShader(shader);
+    return sky;
+}
+
+Texture2D convertPanorama(const Image& panorama, Quaternion turn) {
+    const Shader shader = assets::loadShader("", "skypano");
+    if (shader.id == rlGetShaderIdDefault()) return {};
+    const Texture2D image = LoadTextureFromImage(panorama);
+    Texture2D sky{};
+    if (image.id != 0) {
+        // Da la vuelta de izquierda a derecha, pero no de un polo al otro.
+        SetTextureFilter(image, TEXTURE_FILTER_BILINEAR);
+        rlTextureParameters(image.id, RL_TEXTURE_WRAP_S, RL_TEXTURE_WRAP_REPEAT);
+        rlTextureParameters(image.id, RL_TEXTURE_WRAP_T, RL_TEXTURE_WRAP_CLAMP);
+        SetShaderValue(shader, GetShaderLocation(shader, "turn"), &turn, SHADER_UNIFORM_VEC4);
+        sky = paintCubemap(shader, &image, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8);
+        UnloadTexture(image);
     }
-    return image;
+    UnloadShader(shader);
+    return sky;
 }
 
 }  // namespace
 
 Skybox::Skybox(unsigned int seed, Vector3 sunDirection, const SkyPalette& palette) {
+    finish(generateSky(seed, palette), sunDirection);
+}
+
+Skybox::Skybox(const Image& panorama, Quaternion turn) : photo_(true) {
+    finish(convertPanorama(panorama, turn), config::kSunDirection);
+}
+
+void Skybox::finish(Texture2D sky, Vector3 sunDirection) {
     cube_ = GenMeshCube(100.0f, 100.0f, 100.0f);
     material_ = LoadMaterialDefault();
+    if (sky.id == 0) return;  // queda el color de fondo
+    SetMaterialTexture(&material_, MATERIAL_MAP_CUBEMAP, sky);
     ready_ = assets::loadShader(material_, "skybox", "skybox");
-    if (!ready_) return;  // queda el color de fondo
-
-    const Image image = generateSky(seed, palette);
-    SetMaterialTexture(&material_, MATERIAL_MAP_CUBEMAP, LoadTextureCubemap(image, CUBEMAP_LAYOUT_LINE_VERTICAL));
-    UnloadImage(image);
+    if (!ready_) return;
 
     material_.shader.locs[SHADER_LOC_MAP_CUBEMAP] = GetShaderLocation(material_.shader, "sky");
     const Vector3 sun = Vector3Normalize(sunDirection);
     SetShaderValue(material_.shader, GetShaderLocation(material_.shader, "sunDirection"), &sun, SHADER_UNIFORM_VEC3);
     sunLocation_ = GetShaderLocation(material_.shader, "sunStrength");
     brightnessLocation_ = GetShaderLocation(material_.shader, "brightness");
+    setLook(QuaternionIdentity(), {1.0f, 1.0f, 1.0f});
 }
 
 Skybox::~Skybox() {
     UnloadMaterial(material_);  // también libera su shader y su cubemap
     UnloadMesh(cube_);
+}
+
+void Skybox::setLook(Quaternion turn, Vector3 tint) {
+    if (!ready_) return;
+    SetShaderValue(material_.shader, GetShaderLocation(material_.shader, "turn"), &turn, SHADER_UNIFORM_VEC4);
+    SetShaderValue(material_.shader, GetShaderLocation(material_.shader, "tint"), &tint, SHADER_UNIFORM_VEC3);
 }
 
 void Skybox::draw(const Camera3D& camera, bool showSun, float brightness) const {

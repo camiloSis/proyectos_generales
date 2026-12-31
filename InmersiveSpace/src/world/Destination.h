@@ -14,7 +14,13 @@ struct Quantity {
     std::string text;  // listo para mostrar
 };
 
-enum class SceneType { Free, BlackHole, Quasar, Pulsar, Star, Nebula, System, Galaxy, Wormhole };
+enum class SceneType { Free, BlackHole, Quasar, Pulsar, Star, Nebula, System, Galaxy, Wormhole, Lookout, SaturnWormhole, Gargantua, WaterPlanet, IcePlanet, Tesseract };
+
+// Los escenarios tienen clase propia (src/scenes); los demás tipos los construye Scene.
+inline bool isScenario(SceneType type) {
+    return type == SceneType::Lookout || type == SceneType::SaturnWormhole || type == SceneType::Gargantua ||
+           type == SceneType::WaterPlanet || type == SceneType::IcePlanet || type == SceneType::Tesseract;
+}
 
 struct PlanetSpec {
     std::string name;
@@ -38,6 +44,28 @@ struct CompanionSpec {
 };
 
 // Cómo se construye la escena. Medidas en unidades de juego.
+// Imágenes de assets/textures para el cielo de este universo y del otro.
+struct PanoramaSpec {
+    std::string home, other;
+};
+
+// Foto de assets/textures/fotos sobre el cielo. Ángulos en grados; la nave llega mirando a 0, 0.
+struct PhotoSpec {
+    std::string image;
+    float azimuth = 0.0f;    // hacia la derecha
+    float elevation = 0.0f;  // hacia arriba
+    float size = 15.0f;      // lado mayor
+    float roll = 0.0f;
+    float brightness = 1.0f;
+};
+
+// Cómo se ve el cielo desde un destino.
+struct SkySpec {
+    Vector3 view{};  // punto del panorama que queda al frente (derecha, arriba) e inclinación, en grados
+    Vector3 tint{1.0f, 1.0f, 1.0f};  // incluye el brillo
+    std::vector<PhotoSpec> photos;
+};
+
 struct SceneSpec {
     SceneType type = SceneType::Free;
     std::string shape;  // variante de nebulosa o galaxia
@@ -68,6 +96,10 @@ struct SceneSpec {
     float asteroidsTo = 0.0f;
     float referenceAu = 1.0f;
     float referenceDays = 365.0f;
+    double solarMasses = 0.0;  // de la ficha; 0 si no se conoce
+    float spin = -1.0f;    // giro de Gargantúa en modo realista, de 0 a 0,99; negativo: sin rotación (Schwarzschild)
+    PanoramaSpec panoramas;
+    SkySpec sky;
     CompanionSpec companion;
     std::vector<PlanetSpec> planets;
 };

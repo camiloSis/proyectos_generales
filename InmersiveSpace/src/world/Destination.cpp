@@ -5,6 +5,8 @@
 #include <fstream>
 #include <map>
 #include <nlohmann/json.hpp>
+
+#include "raymath.h"
 #include <stdexcept>
 
 namespace {
@@ -80,11 +82,38 @@ Surface readSurface(const json& entry) {
     return lookUp(names, entry.value("textura", "luna"));
 }
 
+SkySpec readSky(const json& entry) {
+    SkySpec sky;
+    const auto view = entry.value("vista", std::vector<float>{0.0f, 0.0f, 0.0f});
+    if (view.size() != 3) throw std::runtime_error("'vista' lleva tres ángulos");
+    sky.view = {view[0], view[1], view[2]};
+    const float brightness = std::clamp(entry.value("brillo", 1.0f), 0.0f, 2.0f);
+    const Color tint = entry.contains("tono") ? readColor(entry["tono"]) : WHITE;
+    sky.tint = Vector3{static_cast<float>(tint.r), static_cast<float>(tint.g), static_cast<float>(tint.b)} * (brightness / 255.0f);
+    if (!entry.contains("fotos")) return sky;
+    for (const json& p : entry["fotos"]) {
+        PhotoSpec photo;
+        photo.image = p.at("imagen").get<std::string>();
+        const auto place = p.at("direccion").get<std::vector<float>>();
+        if (place.size() != 2) throw std::runtime_error("'direccion' lleva dos ángulos");
+        photo.azimuth = place[0];
+        photo.elevation = place[1];
+        photo.size = std::min(readPositive(p, "tamano", photo.size), 120.0f);
+        photo.roll = p.value("giro", 0.0f);
+        photo.brightness = std::clamp(p.value("brillo", 1.0f), 0.0f, 1.0f);
+        sky.photos.push_back(photo);
+    }
+    return sky;
+}
+
 SceneSpec readScene(const json& entry) {
     static const std::map<std::string, SceneType> types{
         {"libre", SceneType::Free},       {"agujero_negro", SceneType::BlackHole}, {"cuasar", SceneType::Quasar},
         {"pulsar", SceneType::Pulsar},    {"estrella", SceneType::Star},           {"nebulosa", SceneType::Nebula},
-        {"sistema", SceneType::System},   {"galaxia", SceneType::Galaxy},          {"gusano", SceneType::Wormhole}};
+        {"sistema", SceneType::System},   {"galaxia", SceneType::Galaxy},          {"gusano", SceneType::Wormhole},
+        {"mirador", SceneType::Lookout}, {"gusano_saturno", SceneType::SaturnWormhole},
+        {"gargantua", SceneType::Gargantua}, {"planeta_agua", SceneType::WaterPlanet},
+        {"planeta_hielo", SceneType::IcePlanet}, {"teseracto", SceneType::Tesseract}};
     SceneSpec scene;
     scene.type = lookUp(types, entry.at("tipo").get<std::string>());
     scene.shape = entry.value("forma", "");
@@ -113,6 +142,12 @@ SceneSpec readScene(const json& entry) {
     }
     if (scene.palette.empty()) scene.palette.push_back(scene.color);
 
+    if (entry.contains("panoramas")) {
+        const json& p = entry["panoramas"];
+        scene.panoramas = {p.value("este", ""), p.value("otro", "")};
+    }
+    if (entry.contains("giro")) scene.spin = std::clamp(entry["giro"].get<float>(), 0.0f, 0.99f);
+    if (entry.contains("cielo")) scene.sky = readSky(entry["cielo"]);
     if (entry.contains("companera")) {
         const json& c = entry["companera"];
         scene.companion.present = true;
@@ -193,9 +228,10 @@ Destination readDestination(const json& entry) {
     d.mass = readQuantity(entry, "masa");
     d.radius = readQuantity(entry, "radio");
     d.scene = readScene(entry.at("escena"));
+    if (d.mass.known && d.mass.unit == "masas solares") d.scene.solarMasses = d.mass.value;
 
     const bool hole = d.scene.type == SceneType::BlackHole || d.scene.type == SceneType::Quasar;
-    if (hole && !d.radius.known && d.mass.known) {
+    if ((hole || d.scene.type == SceneType::Gargantua) && !d.radius.known && d.mass.known) {
         d.radius.known = true;
         d.radius.value = d.mass.value * kSchwarzschildKm;
         d.radius.unit = "km";
@@ -208,6 +244,7 @@ Destination readDestination(const json& entry) {
     const bool massive = hole || d.scene.type == SceneType::Star || d.scene.type == SceneType::System ||
                          d.scene.type == SceneType::Pulsar || d.scene.pulsar;
     if (hole) remark("La luz se curva según la relatividad general; el color del disco es ilustrativo.");
+    if (hole) remark("Salir del horizonte es una licencia de juego.");
     if (hole && d.scene.rockTide > 1.0f) {
         remark("La marea rompe los cuerpos más lejos en la realidad; aquí ocurre cerca para poder verlo.");
     } else if (hole) {

@@ -15,12 +15,17 @@ enum class FlightMode {
 
 class Ship {
 public:
-    void update(const InputState& input, const GravityField& gravity, float dt);
+    // pace: velocidad que da el motor, respecto a la normal. topSpeed: si va más rápido, avanza
+    // en cámara lenta para no superarla; 0 es sin límite.
+    void update(const InputState& input, const GravityField& gravity, float dt, float pace = 1.0f, float topSpeed = 0.0f);
     void shift(Vector3 offset);
     // La coloca detenida mirando en esa dirección.
     void place(Vector3 position, float yaw, float pitch);
     // Rebota tras un choque; normal apunta hacia afuera del obstáculo.
     void bounce(Vector3 normal, float push);
+    // Termina una caída sin saltos: sigue al ritmo al que se la veía avanzar.
+    void settle(float pace);
+    void loseDrift(float fraction);
     // Contacto suave: se apoya en la superficie.
     void land(Vector3 normal);
 
@@ -36,7 +41,8 @@ public:
     Vector3 forward() const;
 
 private:
-    void resumeEngine(Vector3 ahead);
+    void resumeEngine(Vector3 ahead, float pace);
+    Vector3 propulsion(float pace) const;
 
     FlightMode mode_ = FlightMode::Anchored;
     Vector3 position_{0.0f, 0.0f, 0.0f};
@@ -48,4 +54,5 @@ private:
     float roll_ = 0.0f;  // solo visual
     float speed_ = 0.0f;
     float strafe_ = 0.0f;
+    float clock_ = 1.0f;  // ritmo del tiempo en el último cuadro; menos de 1 es cámara lenta
 };

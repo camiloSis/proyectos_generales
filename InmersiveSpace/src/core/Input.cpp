@@ -4,6 +4,7 @@
 
 namespace {
 constexpr int kSkipFrames = 3;
+constexpr float kTapTime = 0.25f;  // segundos; más es mantener la tecla
 }
 
 void Input::captureMouse() {
@@ -19,6 +20,7 @@ InputState Input::poll() {
     InputState state;
     if (!IsWindowFocused()) {
         framesToSkip_ = kSkipFrames;
+        rightHeld_ = -1.0f;
         return state;
     }
 
@@ -34,8 +36,23 @@ InputState Input::poll() {
     if (IsKeyDown(KEY_A)) state.strafe -= 1.0f;
     if (IsKeyDown(KEY_W)) state.throttle += 1.0f;
     if (IsKeyDown(KEY_S)) state.throttle -= 1.0f;
+    if (IsKeyDown(KEY_RIGHT)) state.adjust += 1.0f;
+    if (IsKeyDown(KEY_LEFT)) state.adjust -= 1.0f;
+    if (IsKeyDown(KEY_UP)) state.resize += 1.0f;
+    if (IsKeyDown(KEY_DOWN)) state.resize -= 1.0f;
     state.turbo = IsKeyDown(KEY_LEFT_SHIFT) || IsKeyDown(KEY_RIGHT_SHIFT);
     state.freeFall = IsKeyPressed(KEY_F);
+    state.action = IsKeyPressed(KEY_E);
+    state.mode = IsKeyPressed(KEY_R);
+    if (IsKeyPressed(KEY_D)) {
+        rightHeld_ = 0.0f;
+    } else if (rightHeld_ >= 0.0f) {
+        rightHeld_ += GetFrameTime();
+        if (!IsKeyDown(KEY_D)) {
+            state.tapRight = rightHeld_ < kTapTime;
+            rightHeld_ = -1.0f;
+        }
+    }
     state.fire = IsMouseButtonDown(MOUSE_BUTTON_LEFT);
     return state;
 }

@@ -51,7 +51,8 @@ public:
 
     // lensed: el fondo ya incluye el agujero, su disco y su compañera.
     void drawSolid(const BodyPainter& painter, bool lensed) const;
-    void drawLights(const Camera3D& camera, const BodyPainter& painter) const;
+    // beams: opacidad de haces y chorros.
+    void drawLights(const Camera3D& camera, const BodyPainter& painter, float beams = 1.0f) const;
 
     LensScene lens() const;
     // Donde se ve un cuerpo si un agujero negro desvía su luz.
@@ -71,6 +72,8 @@ public:
 
     // El espacio profundo no tiene objeto central: usa el universo generado.
     bool isFree() const { return type_ == SceneType::Free; }
+    // El destino es un agujero negro; si no, no hay horizonte que cruzar.
+    bool hasHorizon() const { return !bodies_.empty() && bodies_.front().look == Look::BlackHole; }
     float arrivalDistance() const { return arrival_; }
     Vector3 center() const { return center_; }
     const std::vector<Body>& bodies() const { return bodies_; }
@@ -86,7 +89,7 @@ private:
     void addLobes(float radius);
     void addWisp(Vector3 position, float size, Color color, SpriteCloud::Layer layer = SpriteCloud::Layer::Back);
     void drawOrbitsAndDust() const;
-    void drawBeams(const BodyPainter& painter) const;
+    void drawBeams(const BodyPainter& painter, float opacity) const;
     float innerRate() const;  // giro del borde interior del disco
     Vector3 randomInSphere();
     float random(float low, float high);

@@ -31,6 +31,11 @@ cmake --build build -j
 | Shift | Turbo |
 | F | Apagar o encender el motor (caída libre) |
 | Clic izquierdo | Disparar (se puede mantener) |
+| E | Acción del escenario, si tiene (la indica la barra inferior) |
+| R | En Gargantúa con rotación: modo película o realista |
+| Flechas izq. / der. | Giro del agujero negro, en Gargantúa con rotación; largo del túnel, en el gusano junto a Saturno |
+| Flechas arriba / abajo | Radio del gusano junto a Saturno |
+| D (toque corto) | En Gargantúa con rotación: giro a 0,99 y sin disco, para ver la sombra aplanada por un lado; otro toque lo deshace. Mantenida, desplaza la nave |
 | M | Menú de destinos |
 | N | Silenciar o activar el sonido |
 | Esc | Pausa y liberar el mouse (Q para salir) |
@@ -57,6 +62,38 @@ En los agujeros negros, cada píxel sigue su rayo de luz por una geodésica de S
 por encima y los anillos de Einstein. El agujero de gusano usa la métrica de Ellis
 (`wormhole.fs`) y se puede cruzar en los dos sentidos. A los asteroides y estrellas cercanas
 se les aplica la aproximación de lente delgada, solo con su imagen principal.
+
+El observador está quieto desde 5 radios o más; al acercarse pasa poco a poco a caer
+libremente, y desde el horizonte cae del todo. Así la imagen no salta al cruzar.
+
+## Dentro de un agujero negro
+
+Al cruzar el horizonte la nave sigue volando y se ve el interior: la sombra ocupa cada vez
+más vista y la luz de fuera se junta en el lado contrario al centro. Para salir, date la
+vuelta y acelera. Los agujeros de masa estelar (Cygnus X-1, Gaia BH1) no dejan llegar: su
+marea destruye la nave antes. En los supermasivos se entra sin daño.
+
+### Licencias de juego
+
+Esto **no** es física real; se hizo así para poder explorar:
+
+- **Se puede salir del horizonte.** En la realidad nada sale, ni la luz: dentro, acercarse al
+  centro es tan inevitable como que pase el tiempo.
+- **La gravedad se suspende** sobre la nave desde que cruza el horizonte hasta que se aleja a
+  5 radios (`kHoleExit`). La velocidad de la caída se va perdiendo una vez dentro.
+- **La caída final va en cámara lenta** (`kHoleSlow`): a la velocidad del juego, los últimos
+  radios pasarían en un parpadeo.
+- **El motor rinde más lejos del agujero**, hasta 5 veces (`kHoleFarPace`), para poder recorrer
+  un escenario tan grande.
+- **No se llega a la singularidad.** La nave resbala a 0,06 radios del centro (`kHoleCore`). En
+  la realidad, en Sagitario A* se llegaría en poco más de un minuto, como máximo.
+- **La imagen no depende de la velocidad de la nave.** Es la que vería alguien en caída libre
+  en ese punto. El cielo no cambia de color ni de brillo, y el del disco está limitado.
+- **El estiramiento junto al centro** es un efecto visual y no hace daño.
+- **Los chorros, asteroides y restos** no se dibujan desde dentro.
+
+El panel avisa con "DENTRO DEL HORIZONTE" y la ficha de cada agujero negro también lo dice.
+La demo original, con el modo de caída física, está en `prototipo/agujero_negro`.
 
 ## Mareas
 
@@ -97,18 +134,97 @@ Están en `assets/destinos.json`; se pueden agregar sin recompilar. Campos:
   hay un dato verificado. Opcionales: `prefijo`, `detalle` y `texto` (reemplaza a la cifra).
 - `hipotetico`: `true` para lo que nunca se ha observado.
 - `escena`: `tipo` (`agujero_negro`, `cuasar`, `pulsar`, `estrella`, `nebulosa`, `sistema`,
-  `galaxia`, `gusano` o `libre`), `radio` y `llegada` en unidades del juego, `color`, y
+  `galaxia`, `gusano`, `libre`, `mirador`, `gusano_saturno`, `gargantua`, `planeta_agua`, `planeta_hielo` o `teseracto`), `radio` y `llegada` en unidades del juego, `color`, y
   opciones según el tipo. Para el aspecto: `celdas` y `actividad` (0 a 1) en estrellas;
   `haces`, `chorros`, `viento` y `campo` (0 a 1) en púlsares; `textura` en planetas
   (`oceano`, `desierto`, `luna`, `hielo`, `gas_calido`, `gas_azul`, `lava`, `venus`, `marte`,
   `jupiter`, `saturno`, `urano` o `neptuno`) y `gravedad` en la superficie respecto a la
-  Tierra. `asteroides`: `{"cantidad": 80, "desde": 560, "hasta": 1000}`. En `companera`,
-  `estirada` (1 a 2) y `pierde_gas`; `disco_hasta` es el radio del disco en radios del agujero.
+  Tierra. `asteroides`: `{"cantidad": 80, "desde": 560, "hasta": 1000}`.
+  `giro` (0 a 0,99), solo en `gargantua`, es el del modo realista: con él la luz sigue la métrica de Kerr; sin él, el agujero no
+  rota. En `companera`, `estirada` (1 a 2) y `pierde_gas`; `disco_hasta` es el radio del disco en radios del agujero.
+  `panoramas`: `{"este": "a.jpg", "otro": "b.jpg"}`, el cielo de este universo y el del otro:
+  imágenes equirectangulares (2:1) JPG o PNG de `assets/textures`. Sin `este` se usa el mapa de
+  estrellas; `otro` solo vale en los gusanos, el mirador y Gargantúa. Si la imagen falta o no es
+  2:1 se genera un cielo, y el motivo sale en la terminal.
+  `cielo`: cómo se ve el fondo, en los destinos que no son gusanos ni escenarios: `vista`
+  (`[derecha, arriba, inclinación]` en grados: qué parte del panorama queda al frente), `brillo`,
+  `tono` (color) y `fotos`, cada una con `imagen` (de `assets/textures/fotos`), `direccion`
+  (`[derecha, arriba]`; la nave llega mirando a `[0, -17]`), `tamano` en grados, `giro` y `brillo`.
   Lo más simple es copiar una entrada parecida.
 
 Una entrada con errores se omite y el motivo sale en la terminal. Los datos provienen
 de NASA y ESA, y de artículos indexados en ADS cuando estas no dan la cifra.
 
+## Escenarios inspirados en Interstellar
+
+Lugares inventados, generados por código (salvo los cielos, que son imágenes reales) y sin material de la película. Están en el menú, en la
+categoría "Inspirados en Interstellar". Cada uno es una clase de `src/scenes` que carga sus
+recursos al llegar y los libera al salir.
+
+- **Mirador de los dos universos:** el cielo completo, sin nada delante. E cambia de universo.
+- **Gusano junto a Saturno:** un agujero de gusano que se cruza en los dos sentidos. Las flechas
+  izquierda y derecha cambian la semilongitud del túnel (`a`, de 0 a 400) y arriba y abajo, el radio
+  de la garganta (`rho`, de 45 a 180). Con `a` = 0 es el de Ellis; con un túnel largo la luz da más
+  vueltas dentro y el otro universo se ve repetido en anillos.
+  Saturno (`saturn.glsl`) se dibuja dentro del trazado de rayos: por eso el gusano también lo
+  deforma, y desde el otro universo se ve a través de la garganta. Lejos de los dos, el motor
+  rinde hasta 4 veces más. Los anillos se pueden atravesar; el planeta, no.
+  Licencias de juego: el túnel no cabe en el espacio plano por el que vuela la nave, así que su largo
+  se recorre en los 2,5 radios junto a la garganta; a menos de un radio de la garganta (en este gusano y en el de Ellis) la
+  distancia `l` se suaviza, porque con la exacta la imagen daba un salto al cruzar; Saturno está
+  mucho más cerca del gusano y gira en 4 minutos, no en unas 10,7 horas.
+- **Nave en anillo:** acompaña al gusano junto a Saturno. Es un diseño propio hecho por código
+  (`RingShip`): doce módulos en un aro de 32 m de radio que da una vuelta cada 11,4 s. El panel
+  muestra la gravedad que sentiría su tripulación, `(2π/T)² · R` = 0,99 g. Se puede volar entre sus
+  brazos; al rozarla, la nave rebota sin perder blindaje. Licencias: el vaivén frente al gusano
+  tiene la forma de una órbita relativa real, pero no su ritmo, y el gusano no deforma su imagen ni
+  la muestra desde el otro universo.
+- **Gargantúa:** el trazado de `blackhole.fs` con aspecto cinematográfico: disco fino, vetas y
+  resplandor. E activa o quita el efecto Doppler y el corrimiento gravitatorio, que por defecto
+  no se muestran. La gravedad y el interior funcionan como en los demás agujeros negros
+  (`HoleFlight`), con las mismas licencias.
+- **Gargantúa con rotación:** el mismo lugar con un agujero que gira, de 0 a 0,99 del máximo; las
+  flechas lo cambian. `kerr.fs` integra las geodésicas de Kerr en coordenadas de Kerr-Schild, que no
+  fallan en el horizonte, y `Kerr.cpp` da el observador, los horizontes y la última órbita estable,
+  donde empieza el disco. Con giro 0 la imagen es la de Gargantúa. Si el shader no carga, se usa
+  `blackhole.fs`, sin giro. Es el destino más pesado: cerca y con mucho giro puede bajar la resolución.
+  R alterna entre dos modos. **Película:** sin Doppler, sin giro (sombra redonda) y con el disco
+  anaranjado de siempre. **Realista:** giro 0,99, Doppler y color según la temperatura, que baja hacia
+  afuera como `r^(-3/4)` desde 12 000 K. La masa, 100 millones de soles, sale de `destinos.json` y da la
+  escala: un radio de Schwarzschild son 1,97 unidades astronómicas, y el HUD muestra la distancia en ellas.
+  Licencias de juego: los 12 000 K se eligieron por el color, porque un disco real sería mucho más
+  caliente, y su brillo está comprimido para que no se queme; la gravedad sobre la nave sigue siendo la de Paczyński–Wiita, medida desde el
+  horizonte achatado, y no la arrastra el giro; más allá del horizonte interior se muestra lo que se
+  ve desde su borde, porque allí la métrica deja de ser fiable; el giro cambia a voluntad, y el disco
+  se acomoda al instante. La vista de la sombra (D) quita el disco y aclara un poco el cielo para que
+  se distinga el borde.
+- **Planeta de agua:** mar sin orillas con olas de Gerstner, espuma, bruma y el cielo reflejado
+  (`Ocean`). La fórmula de las olas está en `waves.glsl` y en `Ocean.cpp`, y deben coincidir:
+  así la nave toca el agua que se ve. Cada 107 segundos pasa una ola gigante, con aviso en
+  pantalla, que arrastra a la nave si vuela bajo. Mide de 1,05 a 1,38 km: la escala sale de tomar la
+  nave por una de 10 m (`kMetersPerUnit`). La nave no se hunde ni pierde blindaje.
+  Mientras estás allí, una hora a bordo son 7 años en la Tierra (un segundo, unas 17 horas). El reloj
+  (`MissionClock`) muestra los dos tiempos; fuera del planeta ambos corren igual y la diferencia se
+  conserva hasta cerrar el juego. Se puede ver en la pausa.
+- **Planeta de hielo:** terreno sin fin (`Terrain`) con ruido fractal y crestas, en bloques que
+  se generan según la posición; los vecinos comparten los vértices del borde y no dejan grietas.
+  Las nubes congeladas (`FrozenClouds`) y el suelo son sólidos: por debajo de 15 de velocidad se
+  aterriza, por encima se choca y se pierde blindaje.
+- **Teseracto:** representación artística. Una rejilla sin fin de habitaciones (`TimeGrid`), todas
+  la misma malla (`TimeRoom`) dibujada con instancing; `timeroom.vs` mueve cada objeto según el
+  instante de su celda. Cada paso a la derecha suma una hora; hacia arriba, un día; hacia el
+  fondo, diez minutos. E cambia el paso del tiempo: normal, rápido, detenido o al revés.
+
+## Cielos
+
+El fondo son imágenes reales, convertidas a cubemap (`SkyPair`, `skypano.fs`): el mapa de estrellas
+de NASA SVS en general, la Vía Láctea de ESO en agujeros negros, cuásares y algún destino más, y el
+cielo infrarrojo de NASA para el otro universo. Cada destino mira a otra parte del cielo, y muchos
+tienen detrás fotos de nebulosas y galaxias de Hubble, ESO y NASA (`SkyPhotos`): son reales, pero su
+tamaño y su posición están elegidos por estética. Todas muestran el cielo visto desde la Tierra, también en los destinos
+lejanos. Origen y licencias en `assets/CREDITOS.md`. Si falta una imagen, `skygen.fs` genera el cielo
+por código. Los planetas de agua y de hielo tienen atmósfera propia, y el teseracto, su propio fondo.
+
 ## Estado
 
-Las 10 fases están terminadas.
+Las 10 fases están terminadas, y el interior de los agujeros negros ya está integrado.

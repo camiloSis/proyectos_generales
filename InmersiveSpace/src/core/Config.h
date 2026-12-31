@@ -31,6 +31,7 @@ inline constexpr float kStrafeResponse = 5.0f;
 inline constexpr float kMaxBankDegrees = 40.0f;
 inline constexpr float kBankResponse = 6.0f;
 inline constexpr float kShipRadius = 1.8f;
+inline constexpr float kMetersPerUnit = 10.0f / 4.65f;  // la nave mide 10 m; solo en los escenarios que miden en metros
 inline constexpr float kMaxHull = 100.0f;
 inline constexpr float kCrashDamage = 12.0f;
 inline constexpr float kCrashDamagePerSpeed = 0.14f;
@@ -53,6 +54,20 @@ inline constexpr float kTurboPower = 160.0f;
 inline constexpr float kLandingSpeed = 15.0f;     // más rápido que esto es un choque
 inline constexpr float kPathTime = 16.0f;         // segundos de trayectoria dibujada en caída libre
 inline constexpr int kPathPoints = 160;
+
+// Dentro de un agujero negro. Licencia de juego: la gravedad se suspende y se puede salir.
+inline constexpr float kHoleExit = 5.0f;       // radios a los que la gravedad vuelve
+inline constexpr float kHoleCore = 0.06f;      // no se pasa de aquí: el centro es la singularidad
+inline constexpr float kHolePace = 0.45f;      // velocidad de crucero: parte de la distancia al centro por segundo
+// Cámara lenta al caer: a r radios la nave avanza como mucho kHoleSlow * (r + (r - 1)²) radios
+// por segundo. Sin ella, los últimos dos radios pasan en un parpadeo.
+inline constexpr float kHoleSlow = 0.5f;
+inline constexpr float kHoleSettle = 2.0f;     // rapidez con que se pierde la caída una vez dentro
+// Lejos el motor rinde más, para recorrer un escenario tan grande.
+inline constexpr float kHoleFar = 8.0f;        // radios desde los que empieza a rendir más
+inline constexpr float kHoleFarPace = 5.0f;    // máximo
+inline constexpr float kHoleStretch = 2.0f;   // cuánto se alarga la nave junto al centro
+inline constexpr float kHoleFov = 35.0f;       // el campo se abre para que quede cielo a la vista
 
 // Mareas. El radio de marea real sale de la masa y el tamaño de cada objeto. En los más
 // compactos llega a miles de radios: aquí se acerca para que quepa en la escena.
@@ -86,6 +101,7 @@ inline constexpr int kMaxRenderHeight = 720;
 // Si se pierden cuadros, la escena 3D pasa a la siguiente fracción de esa altura.
 inline constexpr float kRenderScales[] = {1.0f, 0.84f, 0.7f};
 inline constexpr float kBloomStrength = 0.55f;
+inline constexpr float kFovResponse = 4.0f;  // suavidad con que cambia el campo de visión
 inline constexpr float kTurboFov = 14.0f;    // grados extra a máxima velocidad
 inline constexpr float kTurboStreak = 0.10f;  // largo de las líneas de velocidad
 inline constexpr float kShakeSize = 0.7f;
@@ -118,6 +134,8 @@ inline constexpr int kGalaxies = 45;
 inline constexpr float kGalaxyRange = 9000.0f;
 inline constexpr float kGalaxyParallax = 0.15f;  // se mueven menos: parecen mucho más lejanas
 // Detrás y a la derecha del punto de partida: los planetas de enfrente se ven iluminados.
+// Cielo de fondo, en assets/textures; cada destino puede pedir otro (panoramas).
+inline constexpr const char* kSkyPanorama = "panorama_estrellas.jpg";
 inline constexpr Vector3 kSunDirection{0.70f, 0.35f, 0.62f};
 // Al alejarse esta distancia del origen, todo el mundo se recentra en la nave.
 inline constexpr float kOriginShiftDistance = 1000.0f;
@@ -131,7 +149,7 @@ inline constexpr float kFarStarStreak = 420.0f;
 inline constexpr float kMessageTime = 5.0f;
 
 // Asteroides
-inline constexpr int kAsteroids = 600;
+inline constexpr int kAsteroids = 200;  // en el espacio profundo
 inline constexpr float kAsteroidRange = 800.0f;
 inline constexpr float kAsteroidMinRadius = 3.0f;
 inline constexpr float kAsteroidMaxRadius = 24.0f;

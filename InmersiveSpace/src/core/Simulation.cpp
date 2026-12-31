@@ -36,6 +36,7 @@ Simulation::Simulation(unsigned int seed)
 
 void Simulation::arrive(const Destination& destination) {
     if (scene_.isFree()) deepSpaceShip_ = ship_;
+    holeFlight_.reset();
     projectiles_.clear();
     debris_.clear();
     stretch_ = 1.0f;
@@ -49,7 +50,7 @@ void Simulation::arrive(const Destination& destination) {
         placeAtArrival();
         asteroids_.enterOrbits(scene_.asteroidZone());
     }
-    if (scene_.lens().active) universe_.captureSky(ship_.position(), scene_.lens().wormhole);
+    universe_.prepareSky(destination.scene, ship_.position(), scene_.lens());
     updateGravity();
     predictPath();
     message_.clear();
@@ -64,6 +65,8 @@ void Simulation::placeAtArrival() {
     const Vector3 offset{0.0f, distance * std::sin(kElevation), distance * std::cos(kElevation)};
     ship_.place(scene_.center() + offset, 0.0f, -kElevation);
     camera_.snap(ship_);
+    relocated_ = true;
+    holeFlight_.reset();
 }
 
 void Simulation::say(const char* text) {
@@ -88,14 +91,21 @@ Vector3 Simulation::aimPoint() const {
 
 void Simulation::update(const InputState& input, float dt) {
     time_ += dt;
+    relocated_ = false;
     const Vector3 before = ship_.position();
     landedTime_ += dt;
-    ship_.update(input, gravity_, dt);
+    if (scene_.hasHorizon()) {
+        const float radius = scene_.bodies().front().radius;
+        holeFlight_.steer(ship_, input, gravity_, scene_.center(), radius, dt);
+        if (holeFlight_.active()) report(holeFlight_.settle(ship_, before, scene_.center(), radius, dt));
+    } else {
+        ship_.update(input, gravity_, dt);
+    }
     scene_.update(dt);
     collideShip(before);
-    collideScene(before);
-    feelTide(dt);
-    const Vector3 displacement = ship_.position() - before;
+    if (!relocated_) collideScene(before);
+    if (!relocated_) feelTide(dt);
+    const Vector3 displacement = relocated_ ? Vector3{} : ship_.position() - before;
     distance_ += static_cast<double>(Vector3Length(displacement));
 
     universe_.update(ship_.position(), displacement, dt, scene_.isFree());
@@ -111,12 +121,15 @@ void Simulation::update(const InputState& input, float dt) {
     messageTime_ -= dt;
     if (messageTime_ <= 0.0f) message_.clear();
     crashFlash_ = std::max(crashFlash_ - dt * 2.0f, 0.0f);
+    veil_ = relocated_ ? 1.0f : std::max(veil_ - dt * 1.2f, 0.0f);
 
     recenterOrigin();
     updateGravity();
     predictPath();
     warp_ = ship_.turbo() * config::kTurboStreak;
-    camera_.widen(ship_.turbo() * config::kTurboFov);
+    const float fov = HoleFlight::widening(holeDistance(), ship_.turbo());
+    fov_ += (fov - fov_) * (1.0f - std::exp(-config::kFovResponse * dt));
+    camera_.widen(fov_);
     camera_.update(ship_, dt);  // al final: usa la posición ya recentrada
     updateRadar();
 }
@@ -131,7 +144,7 @@ void Simulation::updateGravity() {
     } else {
         scene_.addGravity(gravity_);
     }
-    pull_ = gravity_.pullAt(ship_.position());
+    pull_ = holeFlight_.active() ? Pull{} : gravity_.pullAt(ship_.position());
 }
 
 void Simulation::updateAsteroids(float dt) {
@@ -170,7 +183,11 @@ void Simulation::tearAsteroid(Asteroid& asteroid) {
 void Simulation::feelTide(float dt) {
     stretch_ = 1.0f;
     const float reach = scene_.shipTideRadius();
-    if (reach <= 0.0f) return;
+    if (reach <= 0.0f) {
+        // En los supermasivos la marea solo importa junto al centro; aquí es un efecto visual.
+        stretch_ = HoleFlight::stretch(holeDistance());
+        return;
+    }
     const float closeness = reach / std::max(Vector3Distance(ship_.position(), scene_.center()), 1.0f);
     stretch_ = tide::stretch(closeness, config::kShipSoftness, config::kMaxStretch);
     if (closeness < 1.0f) return;
@@ -309,15 +326,15 @@ void Simulation::collideScene(Vector3 before) {
         const Vector3 center = scene_.worldPosition(bodies[i]);
         if (bodies[i].look != Look::BlackHole && bodies[i].look != Look::Wormhole) {
             hitSolid(center, bodies[i].radius, bodies[i].look == Look::Planet);
+            if (relocated_) return;
             continue;
         }
+        if (bodies[i].look == Look::BlackHole && holeFlight_.active()) continue;
         if (collision::sweepSphere(before, ship_.position(), center, bodies[i].radius) < 0.0f) continue;
 
         crashFlash_ = 0.0f;
         if (bodies[i].look == Look::BlackHole) {
-            placeAtArrival();
-            sound(SoundCue::Portal, ship_.position(), 0.9f);
-            say("Cruzaste el horizonte de sucesos: de ahí no se vuelve. Regresas al punto de llegada.");
+            report(holeFlight_.enter(ship_, center, bodies[i].radius));
         } else {
             // Lo que avanzó más allá de la garganta queda del otro lado. En estas
             // coordenadas el rumbo no cambia: la nave sigue de largo.
@@ -334,6 +351,17 @@ void Simulation::collideScene(Vector3 before) {
     }
 }
 
+float Simulation::holeDistance() const {
+    if (!scene_.hasHorizon()) return 1.0e6f;
+    return Vector3Distance(ship_.position(), scene_.center()) / scene_.bodies().front().radius;
+}
+
+void Simulation::report(HoleFlight::Event event) {
+    if (event == HoleFlight::Event::None) return;
+    if (event != HoleFlight::Event::GravityBack) sound(SoundCue::Portal, ship_.position(), 0.9f);
+    say(HoleFlight::message(event));
+}
+
 void Simulation::collideShip(Vector3 before) {
     if (scene_.isFree()) {
         for (const Planet& planet : universe_.planets().planets()) hitSolid(planet.position, planet.radius, true);
@@ -344,6 +372,7 @@ void Simulation::collideShip(Vector3 before) {
         const Vector3 normal = Vector3Normalize(before - asteroid.position);
         destroyAsteroid(asteroid);
         crash(normal, config::kKnockSpeed + ship_.speed() * 0.4f);
+        if (relocated_) return;  // 'before' ya no sirve para barrer el recorrido
     }
 }
 
@@ -360,7 +389,10 @@ void Simulation::collideProjectiles() {
             nearest = t;
             target = nullptr;
         };
-        for (const Body& body : scene_.bodies()) block(scene_.worldPosition(body), body.radius);
+        for (const Body& body : scene_.bodies()) {
+            if (body.look == Look::BlackHole && insideHorizon()) continue;
+            block(scene_.worldPosition(body), body.radius);
+        }
         for (Asteroid& asteroid : asteroids_.all()) {
             const float t = collision::sweepSphere(shot.previous, shot.position, asteroid.position, asteroid.radius);
             if (t < 0.0f || t >= nearest) continue;
@@ -409,7 +441,10 @@ void Simulation::draw() {
     // Con el fondo más oscuro resaltan los objetos tenues.
     const bool faint = scene_.type() == SceneType::Galaxy || scene_.type() == SceneType::Nebula;
     painter_.begin(view, time_);
-    const LensScene lens = scene_.lens();
+    LensScene lens = scene_.lens();
+    lens.eye = lens.wormhole ? wormholeEye(ship_.position(), view.position, lens.center, lens.radius)
+                             : HoleFlight::eye(ship_.position(), view.position, holeDistance());
+    const float eyeDistance = scene_.hasHorizon() ? Vector3Distance(lens.eye, lens.center) / lens.radius : 1.0e6f;
     const bool lensed = lens.active && universe_.canLens();
     const Vector4 bend{lens.center.x, lens.center.y, lens.center.z, lensed && !lens.wormhole ? lens.radius : 0.0f};
     if (lensed) {
@@ -417,11 +452,16 @@ void Simulation::draw() {
     } else {
         universe_.drawBackground(view, painter_, scene_.isFree(), faint ? 0.3f : 1.0f);
     }
-    asteroids_.draw(view, bend);
-    scene_.drawSolid(painter_, lensed);
-    universe_.drawStars(view, ship_.forward(), warp_, lensed, bend);  // tras los sólidos, para que estos las tapen
-    scene_.drawLights(view, painter_);
-    debris_.draw(view, scene_.discZone(), bend);
+    // Al acercarse, lo de fuera se desvanece: desde dentro solo se ve con la luz trazada.
+    const float near = Clamp((eyeDistance - 1.0f) / 1.5f, 0.0f, 1.0f);
+    const float shown = near * near * (3.0f - 2.0f * near);
+    if (shown > 0.0f) {
+        asteroids_.draw(view, bend, shown);
+        scene_.drawSolid(painter_, lensed);
+        universe_.drawStars(view, ship_.forward(), warp_, lensed, bend, shown);  // tras los sólidos, para que estos las tapen
+        scene_.drawLights(view, painter_, shown);
+        debris_.draw(view, scene_.discZone(), bend);
+    }
     const Vector3 inward = Vector3Normalize(scene_.center() - ship_.position());
     shipModel_.draw(ship_, lightDirection(), stretch_ > 1.001f ? tide::deformation(inward, stretch_) : MatrixIdentity());
     shipModel_.drawFlames(ship_, painter_, time_);

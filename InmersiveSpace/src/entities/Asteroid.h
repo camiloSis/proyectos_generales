@@ -53,7 +53,8 @@ public:
     void respawn(Asteroid& asteroid, Vector3 center, const std::vector<Planet>& planets);
     void shift(Vector3 offset);
     // lens: centro y radio de un agujero negro que desvía su luz; w = 0 si no hay.
-    void draw(const Camera3D& camera, Vector4 lens);
+    // size: 0 a 1, para hacerlos desaparecer poco a poco.
+    void draw(const Camera3D& camera, Vector4 lens, float size = 1.0f);
 
     std::vector<Asteroid>& all() { return orbiting_ ? orbiters_ : asteroids_; }
     const std::vector<Asteroid>& all() const { return orbiting_ ? orbiters_ : asteroids_; }

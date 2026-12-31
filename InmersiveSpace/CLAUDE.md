@@ -12,7 +12,8 @@ Nave de exploración del universo en 3D. El propósito es visitar objetos astron
 
 ## Estructura
 - `src/main.cpp` solo crea `Game` y lo ejecuta.
-- `src/core` (Game, Simulation, Config.h, AssetManager, ShaderMaterial, ChaseCamera, Input), `src/entities` (Ship, Projectile, Asteroid), `src/world` (Universe, BodyPainter, StarField, Planet, Galaxy, Skybox, Destination, Scene, SpriteCloud, SkyCapture, GravityLens), `src/systems` (Collision, Gravity, Tide, Debris, FrameBudget, Particles, Audio, PostProcess), `src/ui` (HUD, DestinationMenu, Fonts).
+- `src/core` (Game, Simulation, Config.h, AssetManager, ShaderMaterial, ChaseCamera, Input), `src/entities` (Ship, Projectile, Asteroid), `src/world` (Universe, BodyPainter, StarField, Planet, Galaxy, Skybox, Destination, Scene, SpriteCloud, SkyCapture, GravityLens, Kerr, Ocean, Terrain, FrozenClouds, Snowfall, SkyPair, SkyPhotos, Frustum, TimeRoom, TimeGrid, MeshBuilder, RingShip), `src/systems` (Collision, Gravity, Tide, HoleFlight, MissionClock, Debris, FrameBudget, Particles, Audio, PostProcess), `src/ui` (HUD, DestinationMenu, Fonts).
+- `src/scenes`: escenarios inspirados en Interstellar. `Scenario` es la interfaz (constructor carga, destructor libera), `FlightScenario` la base con nave y cámara, y `makeScenario` los crea. `Game` usa el escenario en vez de `Simulation` mientras se visita.
 - `assets/`: solo licencias libres, registradas en `assets/CREDITOS.md`.
 
 ## Técnica
@@ -43,6 +44,8 @@ Nave de exploración del universo en 3D. El propósito es visitar objetos astron
 - Gravedad newtoniana; Paczyński–Wiita cerca de agujeros negros sin rotación. Todo lo que cae usa `GravityField::advance` (leapfrog con pasos variables).
 - La masa de un agujero negro sale de su radio: `kHoleLightSpeed` es la velocidad de la luz del juego. Usarla también en la fase 8.
 - Luz: geodésicas de Schwarzschild en GLSL, a media resolución si hace falta. Gusano con métrica de Ellis y dos skyboxes.
+- Dentro del horizonte: vuelo libre sin gravedad (`HoleFlight`, que comparten `Simulation` y `Gargantua`). Es una licencia de juego: las licencias se anotan en el README.
+- `blackhole.fs` traza desde un observador entre quieto y en caída libre (`stillnessAt`). La demo de origen, con validación, está en `prototipo/agujero_negro`.
 - Púlsares con haces giratorios; cuásares con disco de acreción y chorros.
 - Si se exagera la física, indicarlo en la ficha (`nota`).
 
@@ -57,3 +60,22 @@ Nave de exploración del universo en 3D. El propósito es visitar objetos astron
 8. Deformación de la luz: agujeros negros y de gusano (lista)
 9. Deformación de la materia: mareas y discos de acreción (lista)
 10. Optimización y ajustes: 60 FPS en todos los destinos (lista)
+11. Interior de los agujeros negros (lista)
+
+## Escenarios inspirados en Interstellar
+Todo generado por código (C++17, raylib, GLSL 330): sin modelos, texturas ni imágenes externas, salvo los panoramas del cielo (`SkyPair`; si falta alguno, cielo generado); no copiar fotogramas, música ni diseños de la película. Cada uno es independiente, está en el menú y en `destinos.json`, y usa una semilla fija. 60 FPS con resolución ajustable. Una fase a la vez, sin commits.
+- E1 (lista). Interfaz `Scenario`, transición y dos cielos sin costuras; mirador para verlos
+- E2 (lista). Gusano de Ellis junto a un Saturno procedural: bandas con ruido, anillos con huecos y sombra. `r² = l² + rho²`, `l'' = b² l / r⁴`, `phi' = b / r²`, con `l' = cos(psi)` y `b = r sin(psi)`; el signo de `l` al escapar decide el cielo. Se cruza en ambos sentidos.
+- E3 (lista). Gargantúa: el shader de Schwarzschild con aspecto cinematográfico (disco fino, vetas, bloom), sin Doppler por defecto y con tecla para activarlo.
+- E4 (lista). Planeta de agua: olas de Gerstner, reflejo del cielo, espuma y niebla; ola gigante periódica con aviso en el HUD que empuja la nave.
+- E5 (lista). Planeta de hielo: terreno por bloques con ruido fractal y crestas según la posición, nubes congeladas, niebla, nieve y colisión; sin cortes entre bloques.
+- E6 (lista). Teseracto: rejilla infinita de habitaciones y haces con instancing; cada celda es la misma habitación en otro instante. Representación artística.
+- E7 (lista). Gargantúa con rotación (`Kerr`, `kerr.fs`): Kerr en coordenadas de Kerr-Schild, spin de 0 a 0,99 con las flechas; un toque de D muestra la sombra sin disco y con giro 0,99. Con spin 0 coincide con E3, que queda de respaldo. `filmdisc.glsl` es el disco que comparten los dos shaders; `kerr::orbitRate` y `orbitRate` de `kerr.fs` deben coincidir.
+
+## Nuevas fases
+Mismas reglas. Una a la vez y esperando confirmación.
+- N1 (lista). Gusano junto a Saturno con túnel ajustable: `r = rho` si `|l| <= a`; si no, `r = sqrt((|l| - a)² + rho²)`; `l'' = b² r' / r³`, `phi' = b / r²`. Flechas para `a` y `rho`, y valores en el HUD. Con `a = 0` es el de Ellis; al aumentar aparecen imágenes repetidas.
+- N2 (lista). Gargantúa con rotación: tecla R, "película" (sin Doppler, disco tenue en temperatura, sombra simétrica) o "realista" (Doppler, disco más caliente, spin alto). Masa de 100 millones de soles en `destinos.json`, usada por el HUD y las escalas. Con Kerr, sombra aplastada de un lado; con spin 0, circular.
+- N3 (lista). Planeta de agua (`MissionClock`, en `Game`): HUD con tiempo de la nave y de la Tierra; 1 hora = 7 años (1 min = 42,6 días). Solo corre dentro de la escena y se conserva al salir. Olas de más de 1 km a escala de la nave.
+- N4 (lista). Nave en anillo propia (`RingShip`), generada por código e inspirada en la Endurance: radio 32 m, una vuelta cada 11,4 s (cerca de 1 g), en órbita junto a Saturno frente al gusano. Gira con `GetFrameTime()`; el HUD muestra la gravedad simulada.
+- N5. Estación giratoria (escena nueva): cilindro de 50 m de radio a 4 vueltas por minuto (0,9 g) con campo de béisbol. Pelota a unos 30 m/s, recta en el sistema inercial y curva desde dentro; tecla para alternar la vista, con estela.

@@ -1,10 +1,14 @@
 #pragma once
 
+#include <memory>
+
 #include "raylib.h"
+#include "world/Destination.h"
 #include "world/Galaxy.h"
 #include "world/GravityLens.h"
 #include "world/Planet.h"
 #include "world/SkyCapture.h"
+#include "world/SkyPhotos.h"
 #include "world/Skybox.h"
 #include "world/StarField.h"
 
@@ -22,23 +26,28 @@ public:
     void shift(Vector3 offset, bool deepSpace);
     // skyBrightness: 1 normal; menos para que resalten los objetos tenues.
     void drawBackground(const Camera3D& camera, const BodyPainter& painter, bool deepSpace, float skyBrightness) const;
-    // Prepara los cielos que se verán a través de un agujero negro o de gusano.
-    void captureSky(Vector3 eye, bool bothSides);
+    // Prepara el cielo de un destino. Si la luz se curva, lo captura desde eye.
+    void prepareSky(const SceneSpec& scene, Vector3 eye, const LensScene& lens);
     // Fondo con la luz curvada, en lugar de drawBackground.
     void drawLensed(const Camera3D& camera, const LensScene& scene, float time) const;
     bool canLens() const { return lens_.ready(); }
     // lensed: las estrellas lejanas ya están en el fondo; solo asoman durante un salto.
-    void drawStars(const Camera3D& camera, Vector3 direction, float stretch, bool lensed, Vector4 lens) const;
+    void drawStars(const Camera3D& camera, Vector3 direction, float stretch, bool lensed, Vector4 lens,
+                   float opacity = 1.0f) const;
 
     const PlanetField& planets() const { return planets_; }
 
 private:
-    Skybox skybox_;
+    void capture(SkyCapture& target, const Skybox& sky, Vector3 eye, Quaternion rotation);
+    const Skybox& currentSky() const { return ownSky_ ? *ownSky_ : *sky_; }
+
+    std::unique_ptr<Skybox> sky_;     // el de los destinos que no piden otro
+    std::unique_ptr<Skybox> ownSky_;  // el del destino actual, si pide otro
+    SkyPhotos photos_;
     GalaxyField galaxies_;
     PlanetField planets_;
     StarField farStars_;
     StarField nearStars_;
-    Skybox otherSky_;  // del otro lado del agujero de gusano
     SkyCapture here_;
     SkyCapture there_;
     GravityLens lens_;

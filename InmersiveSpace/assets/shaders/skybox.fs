@@ -6,12 +6,15 @@ uniform samplerCube sky;
 uniform vec3 sunDirection;
 uniform float sunStrength;
 uniform float brightness;  // las galaxias y nebulosas se aprecian mejor con fondo oscuro
+uniform vec4 turn;         // cuaternion: del mundo al cielo
+uniform vec3 tint;
 
 out vec4 finalColor;
 
 void main() {
     vec3 dir = normalize(direction);
-    vec3 color = texture(sky, dir).rgb * brightness;
+    vec3 there = dir + 2.0 * cross(turn.xyz, cross(turn.xyz, dir) + turn.w * dir);
+    vec3 color = texture(sky, there).rgb * tint * brightness;
 
     float angle = acos(clamp(dot(dir, sunDirection), -1.0, 1.0));
     float disc = 1.0 - smoothstep(0.022, 0.028, angle);

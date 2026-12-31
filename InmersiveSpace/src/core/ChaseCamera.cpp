@@ -27,6 +27,11 @@ void ChaseCamera::widen(float degrees) {
     camera_.fovy = config::kCameraFov + degrees;
 }
 
+void ChaseCamera::raise(float height) {
+    camera_.position.y += height;
+    camera_.target.y += height;
+}
+
 void ChaseCamera::update(const Ship& ship, float dt) {
     const float blend = 1.0f - std::exp(-config::kCameraResponse * dt);
     // remainder toma el camino corto cuando el yaw pasa de PI a -PI.

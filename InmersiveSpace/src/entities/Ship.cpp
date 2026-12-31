@@ -21,14 +21,19 @@ Quaternion orientationFrom(float yaw, float pitch, float roll) {
     return QuaternionMultiply(QuaternionMultiply(y, x), z);
 }
 
-void Ship::resumeEngine(Vector3 ahead) {
+void Ship::resumeEngine(Vector3 ahead, float pace) {
     // Lo que ya se movía hacia adelante pasa a ser velocidad del motor.
     mode_ = FlightMode::Powered;
-    speed_ = Clamp(Vector3DotProduct(drift_, ahead), 0.0f, config::kTurboSpeed);
-    drift_ -= ahead * speed_;
+    speed_ = Clamp(Vector3DotProduct(drift_, ahead) / pace, 0.0f, config::kTurboSpeed);
+    drift_ -= ahead * (speed_ * pace);
 }
 
-void Ship::update(const InputState& input, const GravityField& gravity, float dt) {
+Vector3 Ship::propulsion(float pace) const {
+    const Vector3 right = Vector3RotateByQuaternion({1.0f, 0.0f, 0.0f}, orientationFrom(yaw_, pitch_, 0.0f));
+    return (forward() * speed_ + right * strafe_) * pace + knock_;
+}
+
+void Ship::update(const InputState& input, const GravityField& gravity, float dt, float pace, float topSpeed) {
     if (dt <= 0.0f) return;
 
     const float maxPitch = config::kMaxPitchDegrees * DEG2RAD;
@@ -37,13 +42,12 @@ void Ship::update(const InputState& input, const GravityField& gravity, float dt
 
     const Quaternion heading = orientationFrom(yaw_, pitch_, 0.0f);
     const Vector3 ahead = Vector3RotateByQuaternion({0.0f, 0.0f, -1.0f}, heading);
-    const Vector3 right = Vector3RotateByQuaternion({1.0f, 0.0f, 0.0f}, heading);
     const bool thrust = input.throttle != 0.0f || input.turbo;
     if (mode_ == FlightMode::FreeFall) {
-        if (input.freeFall || thrust) resumeEngine(ahead);
+        if (input.freeFall || thrust) resumeEngine(ahead, pace);
     } else if (input.freeFall) {
         mode_ = FlightMode::FreeFall;
-        drift_ += ahead * speed_ + right * strafe_ + knock_;
+        drift_ += propulsion(pace);
         speed_ = 0.0f;
         strafe_ = 0.0f;
         knock_ = {};
@@ -70,13 +74,15 @@ void Ship::update(const InputState& input, const GravityField& gravity, float dt
     const float bank = Clamp(yawRate * 0.35f - input.strafe * 0.4f, -maxBank, maxBank);
     roll_ += (bank - roll_) * (1.0f - std::exp(-config::kBankResponse * dt));
 
-    const Vector3 propulsion = ahead * speed_ + right * strafe_ + knock_;
-    velocity_ = propulsion + drift_;
+    const Vector3 push = propulsion(pace);
+    velocity_ = push + drift_;
+    const float fast = Vector3Length(velocity_);
+    clock_ = topSpeed > 0.0f && fast > topSpeed ? topSpeed / fast : 1.0f;
     if (mode_ == FlightMode::Anchored) {
-        position_ += velocity_ * dt;
+        position_ += velocity_ * (dt * clock_);
     } else {
-        gravity.advance(position_, velocity_, dt);
-        drift_ = velocity_ - propulsion;
+        gravity.advance(position_, velocity_, dt * clock_);
+        drift_ = velocity_ - push;
     }
     if (engine && thrust) {
         // El motor corrige la deriva, hasta donde alcanza su potencia.
@@ -104,6 +110,17 @@ void Ship::bounce(Vector3 normal, float push) {
     const float into = Vector3DotProduct(drift_, normal);
     drift_ = (into < 0.0f ? drift_ - normal * into : drift_) * config::kCrashSpeedKept;
     mode_ = FlightMode::Powered;
+}
+
+void Ship::settle(float pace) {
+    velocity_ *= clock_;
+    drift_ = velocity_ - propulsion(pace);
+    clock_ = 1.0f;
+    mode_ = FlightMode::Powered;
+}
+
+void Ship::loseDrift(float fraction) {
+    drift_ *= 1.0f - fraction;
 }
 
 void Ship::land(Vector3 normal) {

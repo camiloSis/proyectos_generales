@@ -2,6 +2,7 @@
 
 #include <string>
 #include <unordered_map>
+#include <vector>
 
 #include "raylib.h"
 
@@ -25,6 +26,8 @@ public:
     // En el shader se llaman skyHere y skyThere.
     void setCubemaps(Texture2D here, Texture2D there) const;
     void draw(const Mesh& mesh, Matrix transform) const { DrawMesh(mesh, material_, transform); }
+    // En el shader la matriz de cada copia se llama instanceTransform.
+    void drawInstanced(const Mesh& mesh, const std::vector<Matrix>& instances) const;
 
 private:
     void send(const char* name, const void* value, int type) const;
