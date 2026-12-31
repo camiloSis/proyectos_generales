@@ -125,6 +125,7 @@ void GravityLens::draw(const Camera3D& camera, const LensScene& scene, Texture2D
         material.set("discColor", rgb(scene.color));
         material.set("halo", scene.halo);
         material.set("discRate", scene.discRate);
+        material.set("white", scene.white ? 1 : 0);
         material.set("cinematic", scene.cinematic ? 1 : 0);
         material.set("shifting", scene.doppler);
         material.set("hotSpot", Vector4{scene.hotSpot.x, scene.hotSpot.y, scene.hotSpot.z, scene.flare});
@@ -143,17 +144,24 @@ void GravityLens::drawRotating(const Camera3D& camera, const LensScene& scene, T
     const ShaderMaterial& material = *kerr_;
     const Vector3 side = Vector3CrossProduct(scene.discAxis, scene.discSide);
     Vector3 offset = (scene.eye - scene.center) / scene.radius;
-    float distance = Vector3Length(offset);
-    if (distance < 1e-4f) {
-        offset = scene.discSide * 1e-4f;
-        distance = 1e-4f;
+    if (Vector3Length(offset) < 1e-4f) offset = scene.discAxis * 1e-4f;
+    // Más allá del horizonte interior la métrica deja de ser fiable: no se traza desde ahí, sino desde
+    // su borde, con los mismos ángulos esferoidales. Al cruzar el anillo r cambia de signo y el
+    // coseno (altura / r) no, así que ese punto se mueve sin saltos.
+    const float height = Vector3DotProduct(offset, scene.discAxis);
+    const Vector3 level = offset - scene.discAxis * height;
+    const float flat = Vector3Length(level), a = 0.5f * scene.spin;
+    const float r = 0.5f * static_cast<float>(kerr::dragAt(scene.spin, 2.0f * height, 2.0f * flat).r);
+    const float closest = std::max(0.02f, 1.02f * kerr::innerHorizon(scene.spin));
+    if (r < closest || scene.otherSide) {
+        const float sine = std::min(flat / std::sqrt(r * r + a * a), 1.0f);
+        const float cosine = std::sqrt(1.0f - sine * sine) * ((height < 0.0f) != scene.otherSide ? -1.0f : 1.0f);
+        const Vector3 around = flat > 1e-6f ? level / flat : scene.discSide;
+        offset = around * (std::sqrt(closest * closest + a * a) * sine) + scene.discAxis * (closest * cosine);
     }
-    // Más allá del horizonte interior la métrica deja de ser fiable: no se traza desde ahí.
+    const float distance = Vector3Length(offset);
     const float up = Vector3DotProduct(offset, scene.discAxis) / distance;
-    const float closest = std::max(0.02f, 1.02f * kerr::innerHorizonAlong(scene.spin, up));
-    if (distance < closest) offset = offset * (closest / distance);
-
-    const float above = std::max(distance, closest) - kerr::horizonAlong(scene.spin, up);
+    const float above = distance - kerr::horizonAlong(scene.spin, up);
     const Vector3 local{Vector3DotProduct(offset, scene.discSide), Vector3DotProduct(offset, side), Vector3DotProduct(offset, scene.discAxis)};
     const kerr::Observer observer = kerr::observerAt(scene.spin, local, stillnessAt(1.0f + above));
     material.set("lookTime", observer.time);
@@ -161,6 +169,10 @@ void GravityLens::drawRotating(const Camera3D& camera, const LensScene& scene, T
     material.set("lookY", observer.axis[1]);
     material.set("lookZ", observer.axis[2]);
     material.set("spin", scene.spin);
+    material.set("covered", scene.covered ? 1 : 0);
+    material.set("cameraAt", (camera.position - scene.center) / scene.radius);
+    material.set("beyond", scene.beyond ? 1 : 0);
+    material.set("backdrop", scene.backdrop ? 1 : 0);
     material.set("time", time * scene.discRate);
     material.set("discAxis", scene.discAxis);
     material.set("discSide", scene.discSide);

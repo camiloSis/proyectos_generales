@@ -20,6 +20,10 @@ uniform float discInner;
 uniform float discOuter;
 uniform vec3 discColor;
 uniform float discShown; // 0: sin disco, para ver la sombra entera
+uniform int covered;     // 1: el antiverso tapara parte de la imagen, y ahi no hace falta trazar
+uniform vec3 cameraAt;   // la camara de verdad, respecto al centro
+uniform int beyond;
+uniform int backdrop;    // 1: solo fondo, sin profundidad
 uniform float shifting;  // 0: sin corrimiento de color ni de brillo
 
 #include "lens.glsl"
@@ -82,6 +86,11 @@ vec4 discGas(vec3 p, vec3 q, float observerRate, float pixel) {
 }
 
 void main() {
+    if (covered == 1 && seesAntiverse(cameraAt, normalize(ray), discAxis, 0.5 * spin, beyond)) {
+        finalColor = vec4(0.0, 0.0, 0.0, 1.0);
+        gl_FragDepth = 1.0;
+        return;
+    }
     a = 0.5 * spin;
     a2 = a * a;
     vec3 direction = normalize(ray);
@@ -175,5 +184,5 @@ void main() {
         hit = D + 0.9;  // sombra
     }
     finalColor = vec4(clamp(color, 0.0, 30.0), 1.0);
-    gl_FragDepth = hit < 0.0 ? 1.0 : depthOf(direction, hit);
+    gl_FragDepth = hit < 0.0 || backdrop == 1 ? 1.0 : depthOf(direction, hit);
 }

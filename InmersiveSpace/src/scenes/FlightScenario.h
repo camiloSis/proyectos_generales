@@ -31,9 +31,12 @@ protected:
     // Grados que se abre el campo de visión.
     virtual float widening(float dt);
     virtual Matrix shipShape() const;
+    virtual bool shipShown() const { return true; }
     // Altura del suelo o del agua: la cámara no baja de ahí.
     virtual float floorHeight(Vector3) const { return -1.0e9f; }
 
+    // Gira la nave, la cámara y el humo a la vez, como si el espacio los llevara.
+    void carryShip(Vector3 center, Vector3 axis, float angle);
     void placeShip(Vector3 position, float yaw, float pitch);
     const ScenarioResources& resources() const { return resources_; }
     const GravityField& calm() const { return calm_; }

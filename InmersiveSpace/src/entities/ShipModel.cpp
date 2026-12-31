@@ -50,6 +50,7 @@ ShipModel::ShipModel() {
     shader_ = model_.materials[0].shader;
     for (int i = 1; i < model_.materialCount; ++i) model_.materials[i].shader = shader_;
     sunLocation_ = GetShaderLocation(shader_, "sunDirection");
+    seenLocation_ = GetShaderLocation(shader_, "seen");
 }
 
 ShipModel::~ShipModel() {
@@ -58,10 +59,17 @@ ShipModel::~ShipModel() {
 }
 
 void ShipModel::draw(const Ship& ship, Vector3 sunDirection, Matrix deformation) const {
-    if (lit_) SetShaderValue(shader_, sunLocation_, &sunDirection, SHADER_UNIFORM_VEC3);
     const Vector3 position = ship.position();
     const Matrix transform = MatrixMultiply(MatrixMultiply(QuaternionToMatrix(ship.orientation()), deformation),
                                             MatrixTranslate(position.x, position.y, position.z));
+    draw(transform, sunDirection, {1.0f, 1.0f, 1.0f});
+}
+
+void ShipModel::draw(Matrix transform, Vector3 sunDirection, Vector3 seen) const {
+    if (lit_) {
+        SetShaderValue(shader_, sunLocation_, &sunDirection, SHADER_UNIFORM_VEC3);
+        SetShaderValue(shader_, seenLocation_, &seen, SHADER_UNIFORM_VEC3);
+    }
     rlDrawRenderBatchActive();
     if (loaded_) {
         for (int i = 0; i < model_.meshCount; ++i) {
@@ -72,8 +80,10 @@ void ShipModel::draw(const Ship& ship, Vector3 sunDirection, Matrix deformation)
     rlPushMatrix();
     rlMultMatrixf(MatrixToFloat(transform));
     if (!loaded_) drawPlaceholder();
+    const auto channel = [](float value, float share) { return static_cast<unsigned char>(value * Clamp(share, 0.0f, 1.0f)); };
+    const Color nozzle{channel(255.0f, seen.x), channel(160.0f, seen.y), channel(60.0f, seen.z), 255};
     for (const float x : {-0.74f, 0.74f}) {
-        DrawCylinderEx({x, 0.0f, 1.80f}, {x, 0.0f, 1.74f}, 0.17f, 0.17f, 12, {255, 160, 60, 255});
+        DrawCylinderEx({x, 0.0f, 1.80f}, {x, 0.0f, 1.74f}, 0.17f, 0.17f, 12, nozzle);
     }
     rlPopMatrix();
 }

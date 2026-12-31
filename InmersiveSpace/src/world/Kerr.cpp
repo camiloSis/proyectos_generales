@@ -43,10 +43,7 @@ float kerr::horizonAlong(float spin, float up) {
     return along(static_cast<double>(spin), outer(static_cast<double>(spin)), up);
 }
 
-float kerr::innerHorizonAlong(float spin, float up) {
-    const double s = static_cast<double>(spin);
-    return along(s, 1.0 - outer(s), up);
-}
+float kerr::innerHorizon(float spin) { return 1.0f - horizon(spin); }
 
 float kerr::orbitRate(float spin, float r) {
     constexpr float kRoot = 0.70710678f;  // raíz de M
@@ -102,4 +99,42 @@ kerr::Observer kerr::observerAt(float spin, Vector3 position, float stillness) {
         observer.axis[i] = narrow(combine(combine(out, radial[i], polar, polar[i]), 1.0, side, around[i]));
     }
     return observer;
+}
+
+float kerr::ergosphere(float spin, float cosine) {
+    return 1.0f + std::sqrt(std::max(1.0f - spin * spin * cosine * cosine, 0.0f));
+}
+
+namespace {
+
+// (r² + a²)² - a² Δ sin²θ
+double spread(double a, double r, double sine2) {
+    const double w = r * r + a * a;
+    return w * w - a * a * (r * r - 2.0 * r + a * a) * sine2;
+}
+
+}  // namespace
+
+float kerr::dragRate(float spin, float r, float cosine) {
+    const double a = static_cast<double>(spin), q = static_cast<double>(r), c = static_cast<double>(cosine);
+    return static_cast<float>(2.0 * a * q / spread(a, q, 1.0 - c * c));
+}
+
+kerr::Drag kerr::dragAt(float spin, float height, float flat) {
+    const double a = static_cast<double>(spin), z = static_cast<double>(height), p = static_cast<double>(flat);
+    const double sum = p * p + z * z - a * a;
+    const double r2 = std::max(0.5 * (sum + std::sqrt(sum * sum + 4.0 * a * a * z * z)), 1e-8);
+    Drag drag;
+    drag.r = std::sqrt(r2);
+    drag.cosine = std::clamp(z / drag.r, -1.0, 1.0);
+    const double sine2 = 1.0 - drag.cosine * drag.cosine;
+    drag.horizon = 1.0 + std::sqrt(1.0 - a * a);
+    drag.ergosphere = 1.0 + std::sqrt(1.0 - a * a * drag.cosine * drag.cosine);
+    const double across = spread(a, drag.r, sine2);
+    drag.omega = 2.0 * a * drag.r / across;
+    const double delta = std::max(r2 - 2.0 * drag.r + a * a, 0.0);
+    const double margin = std::sqrt(delta) * (r2 + a * a * drag.cosine * drag.cosine) / (across * std::sqrt(std::max(sine2, 1e-8)));
+    drag.least = drag.omega - margin;
+    drag.most = drag.omega + margin;
+    return drag;
 }

@@ -79,6 +79,7 @@ void Hud::draw(const Scenario& scenario, const Destination& place, bool muted) c
     if (scenario.piloting()) drawGauges(scenario.ship(), scenario.hull(), "", kText);
     drawFrame(place, scenario.status().c_str(), scenario.help(), muted);
     drawReadouts(scenario.readouts());
+    scenario.drawInstruments(fonts_);
     drawMessage(scenario.message().c_str(), 104.0f);  // bajo el panel, que aquí puede ser ancho
 }
 

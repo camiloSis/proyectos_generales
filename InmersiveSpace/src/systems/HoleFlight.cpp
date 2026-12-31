@@ -7,8 +7,9 @@
 #include "raymath.h"
 
 float HoleFlight::pace(float r, float radius) const {
-    if (!active_) return Clamp(r / config::kHoleFar, 1.0f, config::kHoleFarPace);
-    return std::min(config::kHolePace * std::max(r, 0.3f) * radius / config::kCruiseSpeed, 1.0f);
+    const float far = Clamp(r / config::kHoleFar, 1.0f, config::kHoleFarPace);
+    if (!active_) return far;
+    return far * std::min(config::kHolePace * std::max(r, 0.3f) * radius / config::kCruiseSpeed, 1.0f);
 }
 
 void HoleFlight::steer(Ship& ship, const InputState& input, const GravityField& gravity, Vector3 center, float radius,
@@ -30,11 +31,11 @@ HoleFlight::Event HoleFlight::enter(Ship& ship, Vector3 center, float radius) {
     return Event::Entered;
 }
 
-HoleFlight::Event HoleFlight::settle(Ship& ship, Vector3 before, Vector3 center, float radius, float dt) {
+HoleFlight::Event HoleFlight::settle(Ship& ship, Vector3 before, Vector3 center, float radius, float dt, bool solid) {
     ship.loseDrift(1.0f - std::exp(-config::kHoleSettle * dt));
     const float was = Vector3Distance(before, center) / radius;
     const float now = Vector3Distance(ship.position(), center) / radius;
-    if (now < config::kHoleCore) {
+    if (solid && now < config::kHoleCore) {
         // Resbala alrededor de la singularidad.
         const Vector3 offset = ship.position() - center;
         const Vector3 outward = now > 0.0f ? Vector3Normalize(offset) : Vector3Negate(ship.forward());
@@ -46,6 +47,20 @@ HoleFlight::Event HoleFlight::settle(Ship& ship, Vector3 before, Vector3 center,
         return now < 1.0f ? Event::BackInside : Event::BackOutside;
     }
     return Event::None;
+}
+
+float HoleFlight::engineShare(const InputState& input, float pull) {
+    constexpr float kMargin = 0.6f;  // parte de la potencia que llega a gastar la gravedad
+    if (input.throttle == 0.0f && input.strafe == 0.0f && !input.turbo) return 1.0f;
+    const float power = kMargin * (input.turbo ? config::kTurboPower : config::kEnginePower);
+    return pull > power ? power / pull : 1.0f;
+}
+
+void HoleFlight::grip(Ship& ship, const InputState& input, float share, float dt) {
+    constexpr float kRate = 8.0f;  // por segundo
+    const float fraction = (1.0f - share) * (1.0f - std::exp(-kRate * dt));
+    ship.loseDrift(fraction);
+    if (input.throttle < 0.0f) ship.loseThrust(fraction);
 }
 
 const char* HoleFlight::message(Event event) {

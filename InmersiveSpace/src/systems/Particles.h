@@ -19,6 +19,8 @@ public:
     void exhaust(Vector3 position, Vector3 velocity, float size, Color color);
     void update(float dt);
     void shift(Vector3 offset);
+    // Alrededor de un eje que pasa por center.
+    void turn(Vector3 center, Vector3 axis, float angle);
     void clear();
     void draw(const Camera3D& camera) const;
 

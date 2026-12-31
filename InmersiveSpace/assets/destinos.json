@@ -66,7 +66,8 @@
         }
       },
       "fuentes": [],
-      "nota": "Escena inventada, salvo el fondo: es el mapa de estrellas de NASA SVS. Fotos al fondo: Andrómeda (NASA/JPL-Caltech), la nebulosa de la Hélice (ESO), la nebulosa de Orión (NASA, ESA, M. Robberto), NGC 1300 (NASA, ESA, Hubble Heritage) y Omega Centauri (ESO)."
+      "nota": "Escena inventada, salvo el fondo: es el mapa de estrellas de NASA SVS. Fotos al fondo: Andrómeda (NASA/JPL-Caltech), la nebulosa de la Hélice (ESO), la nebulosa de Orión (NASA, ESA, M. Robberto), NGC 1300 (NASA, ESA, Hubble Heritage) y Omega Centauri (ESO).",
+      "evidencia": "licencia"
     },
     {
       "nombre": "Sagitario A*",
@@ -122,7 +123,8 @@
         "https://www.nasa.gov/universe/nasa-animation-sizes-up-the-universes-biggest-black-holes/",
         "https://science.nasa.gov/mission/webb/science-overview/science-explainers/what-is-the-center-of-our-galaxy-like/"
       ],
-      "nota": "Radio de Schwarzschild calculado a partir de la masa, sin rotación. El gas real es mucho más tenue. Fondo: la Vía Láctea vista desde la Tierra (ESO/S. Brunier). Foto al fondo: Omega Centauri (ESO)."
+      "nota": "Radio de Schwarzschild calculado a partir de la masa, sin rotación. El gas real es mucho más tenue. Fondo: la Vía Láctea vista desde la Tierra (ESO/S. Brunier). Foto al fondo: Omega Centauri (ESO).",
+      "evidencia": "observado"
     },
     {
       "nombre": "M87*",
@@ -190,7 +192,8 @@
         "https://science.nasa.gov/svs/m87-telescopes-unite-in-unprecedented-observations-of-famous-black-hole/",
         "https://chandra.harvard.edu/photo/2026/m87/"
       ],
-      "nota": "Radio de Schwarzschild calculado a partir de la masa, sin rotación. Largo del chorro muy reducido. Fondo: la Vía Láctea vista desde la Tierra (ESO/S. Brunier). Fotos al fondo: la galaxia del Sombrero (NASA/ESA, Hubble Heritage) y Centauro A (ESO/WFI, MPIfR/APEX, NASA/CXC)."
+      "nota": "Radio de Schwarzschild calculado a partir de la masa, sin rotación. Largo del chorro muy reducido. Fondo: la Vía Láctea vista desde la Tierra (ESO/S. Brunier). Fotos al fondo: la galaxia del Sombrero (NASA/ESA, Hubble Heritage) y Centauro A (ESO/WFI, MPIfR/APEX, NASA/CXC).",
+      "evidencia": "observado"
     },
     {
       "nombre": "Cygnus X-1",
@@ -256,7 +259,8 @@
         "https://ui.adsabs.harvard.edu/abs/2021Sci...371.1046M/abstract",
         "https://chandra.harvard.edu/photo/2011/cygx1/"
       ],
-      "nota": "Radio de Schwarzschild calculado a partir de la masa, sin rotación. Distancia convertida de 2,22 kilopársecs. El agujero negro está muy ampliado frente a su compañera. El gas que pierde la estrella y su forma alargada están simplificados. Fondo: la Vía Láctea vista desde la Tierra (ESO/S. Brunier). Foto al fondo: la nebulosa de la Mariposa (NASA, ESA, Hubble SM4 ERO)."
+      "nota": "Radio de Schwarzschild calculado a partir de la masa, sin rotación. Distancia convertida de 2,22 kilopársecs. El agujero negro está muy ampliado frente a su compañera. El gas que pierde la estrella y su forma alargada están simplificados. Fondo: la Vía Láctea vista desde la Tierra (ESO/S. Brunier). Foto al fondo: la nebulosa de la Mariposa (NASA, ESA, Hubble SM4 ERO).",
+      "evidencia": "observado"
     },
     {
       "nombre": "Gaia BH1",
@@ -321,7 +325,8 @@
       "fuentes": [
         "https://www.esa.int/Science_Exploration/Space_Science/Gaia/Gaia_discovers_a_new_family_of_black_holes"
       ],
-      "nota": "Radio de Schwarzschild calculado a partir de la masa, sin rotación. El agujero negro está muy ampliado frente a su compañera. Fondo: la Vía Láctea vista desde la Tierra (ESO/S. Brunier). Foto al fondo: la nebulosa del Anillo (NASA, ESA, C. R. O’Dell)."
+      "nota": "Radio de Schwarzschild calculado a partir de la masa, sin rotación. El agujero negro está muy ampliado frente a su compañera. Fondo: la Vía Láctea vista desde la Tierra (ESO/S. Brunier). Foto al fondo: la nebulosa del Anillo (NASA, ESA, C. R. O’Dell).",
+      "evidencia": "observado"
     },
     {
       "nombre": "3C 273",
@@ -389,7 +394,8 @@
         "https://science.nasa.gov/missions/hubble/nasas-hubble-takes-the-closest-ever-look-at-a-quasar/",
         "https://ui.adsabs.harvard.edu/abs/2018Natur.563..657G/abstract"
       ],
-      "nota": "La masa estimada varía según el método. Radio de Schwarzschild calculado a partir de la masa, sin rotación. Largo de los chorros muy reducido. Fondo: la Vía Láctea vista desde la Tierra (ESO/S. Brunier). Fotos al fondo: NGC 1300 (NASA, ESA, Hubble Heritage) y el objeto de Hoag (NASA/ESA, Hubble Heritage)."
+      "nota": "La masa estimada varía según el método. Radio de Schwarzschild calculado a partir de la masa, sin rotación. Largo de los chorros muy reducido. Fondo: la Vía Láctea vista desde la Tierra (ESO/S. Brunier). Fotos al fondo: NGC 1300 (NASA, ESA, Hubble Heritage) y el objeto de Hoag (NASA/ESA, Hubble Heritage).",
+      "evidencia": "observado"
     },
     {
       "nombre": "TON 618",
@@ -460,7 +466,8 @@
         "https://science.nasa.gov/universe/black-holes/",
         "https://www.nasa.gov/universe/nasa-animation-sizes-up-the-universes-biggest-black-holes/"
       ],
-      "nota": "Radio de Schwarzschild calculado a partir de la masa, sin rotación. Otra página de NASA indica más de 60 000 millones de masas solares. Fondo: la Vía Láctea vista desde la Tierra (ESO/S. Brunier). Fotos al fondo: la galaxia Remolino (NASA, ESA, Hubble Heritage) y la galaxia del Sombrero (NASA/ESA, Hubble Heritage)."
+      "nota": "Radio de Schwarzschild calculado a partir de la masa, sin rotación. Otra página de NASA indica más de 60 000 millones de masas solares. Fondo: la Vía Láctea vista desde la Tierra (ESO/S. Brunier). Fotos al fondo: la galaxia Remolino (NASA, ESA, Hubble Heritage) y la galaxia del Sombrero (NASA/ESA, Hubble Heritage).",
+      "evidencia": "observado"
     },
     {
       "nombre": "Púlsar del Cangrejo",
@@ -517,7 +524,8 @@
         "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-1/",
         "https://chandra.harvard.edu/graphics/resources/handouts/lithos/crab_litho.pdf"
       ],
-      "nota": "El giro está ralentizado unas 120 veces para poder verlo. Las ondas y chorros se ven en rayos X; aquí están muy reducidos. Foto al fondo: la nebulosa del Cangrejo (NASA, ESA, A. Loll/J. Hester)."
+      "nota": "El giro está ralentizado unas 120 veces para poder verlo. Las ondas y chorros se ven en rayos X; aquí están muy reducidos. Foto al fondo: la nebulosa del Cangrejo (NASA, ESA, A. Loll/J. Hester).",
+      "evidencia": "observado"
     },
     {
       "nombre": "Púlsar de Vela",
@@ -575,7 +583,8 @@
         "https://chandra.harvard.edu/photo/2013/vela/",
         "https://science.nasa.gov/image-article/apod-2001-july-19-pulsar-wind-in-the-vela-nebula/"
       ],
-      "nota": "El giro está ralentizado unas 90 veces para poder verlo. Fondo: la Vía Láctea vista desde la Tierra (ESO/S. Brunier). Foto al fondo: la nebulosa de Carina (ESO)."
+      "nota": "El giro está ralentizado unas 90 veces para poder verlo. Fondo: la Vía Láctea vista desde la Tierra (ESO/S. Brunier). Foto al fondo: la nebulosa de Carina (ESO).",
+      "evidencia": "observado"
     },
     {
       "nombre": "Magnetar SGR 1806-20",
@@ -624,7 +633,8 @@
         "https://www3.nasa.gov/vision/universe/watchtheskies/swift_nsu_0205.html",
         "https://heasarc.gsfc.nasa.gov/docs/nicer/science_nuggets/20181019.html"
       ],
-      "nota": "El campo magnético es invisible: las líneas lo representan. Giro ilustrativo."
+      "nota": "El campo magnético es invisible: las líneas lo representan. Giro ilustrativo.",
+      "evidencia": "observado"
     },
     {
       "nombre": "Sol",
@@ -681,7 +691,8 @@
       "fuentes": [
         "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html"
       ],
-      "nota": "Foto al fondo: Andrómeda (NASA/JPL-Caltech)."
+      "nota": "Foto al fondo: Andrómeda (NASA/JPL-Caltech).",
+      "evidencia": "observado"
     },
     {
       "nombre": "Próxima Centauri",
@@ -751,7 +762,8 @@
         "https://exoplanetarchive.ipac.caltech.edu/overview/proxima%20centauri%20b",
         "https://www.cosmos.esa.int/web/gaia/dr4-stars"
       ],
-      "nota": "El tamaño en pantalla no guarda proporción con las demás estrellas. Fondo: la Vía Láctea vista desde la Tierra (ESO/S. Brunier). Fotos al fondo: Omega Centauri (ESO) y Centauro A (ESO/WFI, MPIfR/APEX, NASA/CXC)."
+      "nota": "El tamaño en pantalla no guarda proporción con las demás estrellas. Fondo: la Vía Láctea vista desde la Tierra (ESO/S. Brunier). Fotos al fondo: Omega Centauri (ESO) y Centauro A (ESO/WFI, MPIfR/APEX, NASA/CXC).",
+      "evidencia": "observado"
     },
     {
       "nombre": "Sirio B",
@@ -820,7 +832,8 @@
         "https://esahubble.org/news/heic0516/",
         "https://science.nasa.gov/missions/hubble/astronomers-use-hubble-to-weigh-dog-stars-companion/"
       ],
-      "nota": "Sirio B está muy ampliada frente a Sirio A. Foto al fondo: la nebulosa de Orión (NASA, ESA, M. Robberto)."
+      "nota": "Sirio B está muy ampliada frente a Sirio A. Foto al fondo: la nebulosa de Orión (NASA, ESA, M. Robberto).",
+      "evidencia": "observado"
     },
     {
       "nombre": "Betelgeuse",
@@ -882,7 +895,8 @@
         "https://science.nasa.gov/universe/what-is-betelgeuse-inside-the-strange-volatile-star/",
         "https://www.nasa.gov/blogs/watch-the-skies/2024/09/06/betelgeuse-betelgeuse-betelgeuse-stargazers-wont-see-ghosts-but-supergiant-star-for-spooky-season/"
       ],
-      "nota": "Su distancia es incierta: otras fuentes dan entre 650 y 724 años luz. Foto al fondo: la nebulosa de Orión (NASA, ESA, M. Robberto)."
+      "nota": "Su distancia es incierta: otras fuentes dan entre 650 y 724 años luz. Foto al fondo: la nebulosa de Orión (NASA, ESA, M. Robberto).",
+      "evidencia": "observado"
     },
     {
       "nombre": "Rigel",
@@ -946,7 +960,8 @@
         "https://science.nasa.gov/universe/glossary/",
         "https://science.nasa.gov/image-article/apod-2023-april-7-rigel-wide/"
       ],
-      "nota": "Foto al fondo: la nebulosa de Orión (NASA, ESA, M. Robberto)."
+      "nota": "Foto al fondo: la nebulosa de Orión (NASA, ESA, M. Robberto).",
+      "evidencia": "observado"
     },
     {
       "nombre": "Eta Carinae",
@@ -1011,7 +1026,8 @@
         "https://svs.gsfc.nasa.gov/11725",
         "https://science.nasa.gov/centers-and-facilities/goddard/nasas-spitzer-hubble-find-twins-of-superstar-eta-carinae-in-other-galaxies/"
       ],
-      "nota": "Órbita circular por ahora; la real es muy alargada. Fondo: la Vía Láctea vista desde la Tierra (ESO/S. Brunier). Foto al fondo: la nebulosa de Carina (ESO)."
+      "nota": "Órbita circular por ahora; la real es muy alargada. Fondo: la Vía Láctea vista desde la Tierra (ESO/S. Brunier). Foto al fondo: la nebulosa de Carina (ESO).",
+      "evidencia": "observado"
     },
     {
       "nombre": "Nebulosa de Orión",
@@ -1062,7 +1078,8 @@
         "https://esahubble.org/images/heic0601a/",
         "https://science.nasa.gov/asset/hubble/orion-nebula-3/"
       ],
-      "nota": "La densidad del gas está exagerada: a esta distancia real casi no se vería."
+      "nota": "La densidad del gas está exagerada: a esta distancia real casi no se vería.",
+      "evidencia": "observado"
     },
     {
       "nombre": "Pilares de la Creación",
@@ -1115,7 +1132,8 @@
         "https://esawebb.org/images/pillarsofcreation_composite/",
         "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-16/"
       ],
-      "nota": "La densidad del gas está exagerada: a esta distancia real casi no se vería. Fondo: la Vía Láctea vista desde la Tierra (ESO/S. Brunier)."
+      "nota": "La densidad del gas está exagerada: a esta distancia real casi no se vería. Fondo: la Vía Láctea vista desde la Tierra (ESO/S. Brunier).",
+      "evidencia": "observado"
     },
     {
       "nombre": "Nebulosa del Cangrejo",
@@ -1165,7 +1183,8 @@
         "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-1/",
         "https://science.nasa.gov/image-article/apod-2025-may-8-m1-the-incredible-expanding-crab/"
       ],
-      "nota": "La densidad del gas está exagerada: a esta distancia real casi no se vería."
+      "nota": "La densidad del gas está exagerada: a esta distancia real casi no se vería.",
+      "evidencia": "observado"
     },
     {
       "nombre": "Sistema solar",
@@ -1293,7 +1312,8 @@
       "fuentes": [
         "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
       ],
-      "nota": "Tamaños y distancias comprimidos para poder recorrer la escena. El cinturón de asteroides es mucho menos denso. Foto al fondo: Andrómeda (NASA/JPL-Caltech)."
+      "nota": "Tamaños y distancias comprimidos para poder recorrer la escena. El cinturón de asteroides es mucho menos denso. Foto al fondo: Andrómeda (NASA/JPL-Caltech).",
+      "evidencia": "observado"
     },
     {
       "nombre": "TRAPPIST-1",
@@ -1407,7 +1427,8 @@
         "https://www.nasa.gov/universe/exoplanets/exoplanet-discoveries/trappist-1/",
         "https://arxiv.org/abs/2010.01074"
       ],
-      "nota": "Tamaños y distancias comprimidos para poder recorrer la escena. El aspecto de los planetas es inventado: nadie ha visto su superficie. Foto al fondo: la nebulosa de la Hélice (ESO)."
+      "nota": "Tamaños y distancias comprimidos para poder recorrer la escena. El aspecto de los planetas es inventado: nadie ha visto su superficie. Foto al fondo: la nebulosa de la Hélice (ESO).",
+      "evidencia": "observado"
     },
     {
       "nombre": "Vía Láctea",
@@ -1456,7 +1477,8 @@
         "https://esahubble.org/news/heic1905/",
         "https://imagine.gsfc.nasa.gov/science/objects/milkyway1.html"
       ],
-      "nota": "Cada punto representa a millones de estrellas. La masa es la contenida en 129 000 años luz de radio. Foto al fondo: Andrómeda (NASA/JPL-Caltech)."
+      "nota": "Cada punto representa a millones de estrellas. La masa es la contenida en 129 000 años luz de radio. Foto al fondo: Andrómeda (NASA/JPL-Caltech).",
+      "evidencia": "observado"
     },
     {
       "nombre": "Andrómeda",
@@ -1500,7 +1522,8 @@
         "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-31/",
         "https://www.nasa.gov/image-article/galaxy-next-door/"
       ],
-      "nota": "Cada punto representa a millones de estrellas. Foto al fondo: la galaxia Remolino (NASA, ESA, Hubble Heritage)."
+      "nota": "Cada punto representa a millones de estrellas. Foto al fondo: la galaxia Remolino (NASA, ESA, Hubble Heritage).",
+      "evidencia": "observado"
     },
     {
       "nombre": "Sombrero",
@@ -1546,7 +1569,8 @@
         "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-104/",
         "https://www.jpl.nasa.gov/images/pia07899-spitzer-spies-spectacular-sombrero/"
       ],
-      "nota": "Cada punto representa a millones de estrellas. Foto al fondo: NGC 1300 (NASA, ESA, Hubble Heritage)."
+      "nota": "Cada punto representa a millones de estrellas. Foto al fondo: NGC 1300 (NASA, ESA, Hubble Heritage).",
+      "evidencia": "observado"
     },
     {
       "nombre": "Remolino",
@@ -1590,7 +1614,8 @@
       "fuentes": [
         "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-51/"
       ],
-      "nota": "Cada punto representa a millones de estrellas. Foto al fondo: el objeto de Hoag (NASA/ESA, Hubble Heritage)."
+      "nota": "Cada punto representa a millones de estrellas. Foto al fondo: el objeto de Hoag (NASA/ESA, Hubble Heritage).",
+      "evidencia": "observado"
     },
     {
       "nombre": "Antennae",
@@ -1630,7 +1655,8 @@
       "fuentes": [
         "https://esahubble.org/news/heic0812/"
       ],
-      "nota": "Cada punto representa a millones de estrellas. Foto al fondo: la galaxia del Sombrero (NASA/ESA, Hubble Heritage)."
+      "nota": "Cada punto representa a millones de estrellas. Foto al fondo: la galaxia del Sombrero (NASA/ESA, Hubble Heritage).",
+      "evidencia": "observado"
     },
     {
       "nombre": "Gusano de Ellis",
@@ -1660,7 +1686,35 @@
         "https://science.nasa.gov/photojournal/mapping-the-infrared-universe-the-entire-wise-sky-rectangular-format/"
       ],
       "nota": "Por la boca se ve el otro lado; al cruzarla sales allá. La luz sigue la métrica de Ellis, que no produce atracción gravitatoria. Los cielos son fotos reales, las dos de nuestro cielo: de este lado en luz visible (ESO/S. Brunier) y del otro en infrarrojo (NASA/JPL-Caltech/UCLA), que hace de otro universo.",
-      "hipotetico": true
+      "evidencia": "teorico"
+    },
+    {
+      "nombre": "Agujero blanco",
+      "categoria": "Agujeros blancos",
+      "descripcion": "Un agujero negro con el tiempo al revés: de su horizonte salen materia y luz, y nada puede entrar. Las ecuaciones de la relatividad lo permiten, pero no se ha observado ninguno. Acércate cuanto quieras: nunca llegarás. Con G le lanzas rocas.",
+      "distancia": null,
+      "masa": null,
+      "radio": null,
+      "escena": {
+        "tipo": "agujero_blanco",
+        "radio": 130,
+        "color": [
+          150,
+          195,
+          255
+        ],
+        "llegada": 2000,
+        "panoramas": {
+          "este": "panorama_via_lactea.jpg"
+        }
+      },
+      "fuentes": [
+        "https://www.space.com/white-holes.html",
+        "https://arxiv.org/abs/1805.03872",
+        "https://www.eso.org/public/images/eso0932a/"
+      ],
+      "nota": "Objeto teórico. Su gravedad sigue siendo atractiva: por fuera es igual a un agujero negro de la misma masa, y por eso la nave cae hacia él y la luz se curva igual. Lo que cambia es que hacia dentro nada, ni la luz, llega a cruzar el horizonte. La materia expulsada, sus colores y el arrastre de las rocas son un efecto visual. No se conoce ninguna forma de que se forme uno, y se cree que sería inestable. Fondo: la Vía Láctea (ESO/S. Brunier).",
+      "evidencia": "teorico"
     },
     {
       "nombre": "Mirador de los dos universos",
@@ -1677,7 +1731,8 @@
         }
       },
       "fuentes": [],
-      "nota": "Escenario inventado. Los dos cielos son fotos reales del nuestro: en luz visible (ESO/S. Brunier) y en infrarrojo (NASA/JPL-Caltech/UCLA), que hace de otro universo."
+      "nota": "Escenario inventado. Los dos cielos son fotos reales del nuestro: en luz visible (ESO/S. Brunier) y en infrarrojo (NASA/JPL-Caltech/UCLA), que hace de otro universo.",
+      "evidencia": "licencia"
     },
     {
       "nombre": "Gusano junto a Saturno",
@@ -1702,12 +1757,12 @@
         "https://science.nasa.gov/photojournal/mapping-the-infrared-universe-the-entire-wise-sky-rectangular-format/"
       ],
       "nota": "El agujero de gusano es inventado y no atrae. Saturno y sus anillos tienen las proporciones, la inclinación y las opacidades reales; el dibujo de las bandas, la distancia al gusano y la velocidad de giro no lo son. La nave en anillo también es inventada: su gravedad simulada sale de su radio y su giro, pero el gusano no deforma su imagen. Los cielos son fotos reales, las dos de nuestro cielo: de este lado en luz visible (ESO/S. Brunier) y del otro en infrarrojo (NASA/JPL-Caltech/UCLA), que hace de otro universo.",
-      "hipotetico": true
+      "evidencia": "teorico"
     },
     {
       "nombre": "Gargantúa",
       "categoria": "Inspirados en Interstellar",
-      "descripcion": "Un agujero negro gigante en el otro universo. Su gravedad dobla la luz del disco: la parte de atrás se ve por encima y por debajo de la sombra. Pulsa E para activar el efecto Doppler.",
+      "descripcion": "Un agujero negro gigante en el otro universo. Su gravedad dobla la luz del disco: la parte de atrás se ve por encima y por debajo de la sombra. Pulsa E para activar el efecto Doppler. Con G sueltas una nave sonda: la verás frenar, enrojecer y apagarse sin cruzar el horizonte. Con C ves el espacio caer como una cascada. Con P y luego F, la nave cae como dicta la relatividad y un mapa muestra sus futuros posibles.",
       "distancia": null,
       "masa": {
         "valor": 100000000.0,
@@ -1731,13 +1786,13 @@
       "fuentes": [
         "https://arxiv.org/abs/1502.03808"
       ],
-      "nota": "Objeto de ficción, también su masa. La luz se traza con geodésicas de Schwarzschild, es decir, sin rotación; el de la película gira. Sin Doppler el disco brilla igual por los dos lados, como en la película: en la realidad el lado que se acerca se ve mucho más brillante. Las vetas y los colores son artísticos. Fondo: nuestro cielo en infrarrojo (NASA/JPL-Caltech/UCLA).",
-      "hipotetico": true
+      "nota": "Objeto de ficción, también su masa. La luz se traza con geodésicas de Schwarzschild, es decir, sin rotación; el de la película gira. Sin Doppler el disco brilla igual por los dos lados, como en la película: en la realidad el lado que se acerca se ve mucho más brillante. Las vetas y los colores son artísticos. Fondo: nuestro cielo en infrarrojo (NASA/JPL-Caltech/UCLA). La sonda sigue las fórmulas de una caída radial real vista por alguien quieto y muy lejano; solo su tamaño está exagerado. La cascada es un diagrama de una descripción correcta de la relatividad general, no algo que se pueda ver.",
+      "evidencia": "licencia"
     },
     {
       "nombre": "Gargantúa con rotación",
       "categoria": "Inspirados en Interstellar",
-      "descripcion": "El mismo agujero negro, ahora girando. Pulsa R para alternar entre el aspecto de la película y uno realista, con giro, efecto Doppler y un disco más caliente. Toca D para quitar el disco y ver la sombra aplanada; cambia el giro con las flechas izquierda y derecha.",
+      "descripcion": "El mismo agujero negro, ahora girando. Pulsa R para alternar entre el aspecto de la película y uno realista, con giro, efecto Doppler y un disco más caliente. Toca D para quitar el disco y ver la sombra aplanada; cambia el giro con las flechas izquierda y derecha. Con C ves la ergosfera, donde el espacio arrastra la nave y nada puede quedarse quieto; aun así, se puede salir de ella. Dentro del horizonte está el anillo singular: cruza por su hueco y llegarás al antiverso, donde la gravedad repele. No toques el anillo.",
       "distancia": null,
       "masa": {
         "valor": 100000000.0,
@@ -1755,16 +1810,18 @@
         ],
         "llegada": 2300,
         "panoramas": {
-          "otro": "panorama_infrarrojo.jpg"
+          "otro": "panorama_infrarrojo.jpg",
+          "antiverso": "panorama_via_lactea.jpg"
         },
         "giro": 0.99
       },
       "fuentes": [
         "https://arxiv.org/abs/1502.03808",
-        "https://arxiv.org/abs/0706.0622"
+        "https://arxiv.org/abs/0706.0622",
+        "https://www.eso.org/public/images/eso0932a/"
       ],
-      "nota": "Objeto de ficción, también su masa. La luz se traza con geodésicas de Kerr, con giro de 0 a 0,99 del máximo; con 0 se ve igual que Gargantúa. Los autores de los efectos de la película describen un disco a 4500 K, sin Doppler y con giro 0,6; aquí el modo película no gira. En el realista el disco llega a 12 000 K, un valor elegido para que se note el color: uno real sería mucho más caliente. La gravedad sobre la nave es una aproximación. Más allá del horizonte interior la teoría deja de ser fiable: allí se muestra lo que se ve desde su borde. Las vetas y los colores son artísticos. Fondo: nuestro cielo en infrarrojo (NASA/JPL-Caltech/UCLA).",
-      "hipotetico": true
+      "nota": "Objeto de ficción, también su masa. La luz se traza con geodésicas de Kerr, con giro de 0 a 0,99 del máximo; con 0 se ve igual que Gargantúa. Los autores de los efectos de la película describen un disco a 4500 K, sin Doppler y con giro 0,6; aquí el modo película no gira. En el realista el disco llega a 12 000 K, un valor elegido para que se note el color: uno real sería mucho más caliente. La gravedad sobre la nave es una aproximación. Más allá del horizonte interior la teoría deja de ser fiable: allí se muestra lo que se ve desde su borde. Las vetas y los colores son artísticos. Fondo: nuestro cielo en infrarrojo (NASA/JPL-Caltech/UCLA). El arrastre del espacio y el límite de la ergosfera siguen las fórmulas de Kerr; el motor de la nave, capaz de salir de allí, es licencia del juego. El anillo y el antiverso son teóricos: salen de prolongar la solución de Kerr, y ese interior probablemente sea inestable en la realidad, así que nadie espera encontrar un paso. Lo que se ve allí es una representación artística, no un trazado de rayos exacto, y su cielo es el nuestro con los colores cambiados (ESO/S. Brunier).",
+      "evidencia": "licencia"
     },
     {
       "nombre": "Planeta de agua",
@@ -1778,7 +1835,7 @@
       },
       "fuentes": [],
       "nota": "Lugar de ficción. El mar usa olas de Gerstner, cuya velocidad depende de su longitud como en aguas profundas reales. La ola gigante es inventada: su altura, forma y ritmo se eligieron para el juego. El tiempo pasa más despacio cerca de un agujero negro, pero el factor de 7 años por hora es el de la película, no un cálculo del juego.",
-      "hipotetico": true
+      "evidencia": "licencia"
     },
     {
       "nombre": "Planeta de hielo",
@@ -1795,7 +1852,7 @@
         "https://www.weather.gov/arx/why_halos_sundogs_pillars"
       ],
       "nota": "Lugar de ficción. El terreno se genera por código y nunca se acaba. Unas nubes de hielo macizo no podrían flotar. El halo alrededor del sol sí es real: lo forman los cristales de hielo, a 22 grados.",
-      "hipotetico": true
+      "evidencia": "licencia"
     },
     {
       "nombre": "Teseracto",
@@ -1809,7 +1866,7 @@
       },
       "fuentes": [],
       "nota": "Representación artística, no física. Un teseracto es un cubo de cuatro dimensiones; aquí la cuarta se imagina como el tiempo, repartido entre los tres ejes del espacio.",
-      "hipotetico": true
+      "evidencia": "licencia"
     },
     {
       "nombre": "Estación giratoria",
@@ -1829,7 +1886,7 @@
         "https://www.mlb.com/glossary/rules/field-dimensions"
       ],
       "nota": "Lugar de ficción. La gravedad simulada y el vuelo de la pelota salen del giro real de un cilindro de 50 m de radio a 4 vueltas por minuto. No se calcula el aire, que gira con la estación y desviaría un poco la pelota. Las bases y el montículo están a las distancias reglamentarias; el campo es algo más corto que uno profesional. De lejos la pelota se dibuja más grande.",
-      "hipotetico": true
+      "evidencia": "teorico"
     }
   ]
 }

@@ -16,6 +16,14 @@ float depthOf(vec3 direction, float distance) {
     return (1.0 / clipPlanes.x - 1.0 / z) / (1.0 / clipPlanes.x - 1.0 / clipPlanes.y);
 }
 
+// Anillo singular: si esa mirada ve el universo contrario al de la camara, porque atraviesa el disco
+// que encierra. beyond: 1 si la camara esta en el antiverso. Devuelve si lo que ve es el antiverso.
+bool seesAntiverse(vec3 eye, vec3 direction, vec3 axis, float ring, int beyond) {
+    float height = dot(eye, axis), climb = dot(direction, axis);
+    bool through = height * climb < 0.0 && length(eye - direction * (height / climb)) < ring;
+    return (beyond == 1) != through;
+}
+
 // Donde el cielo se ve comprimido, promedia varias muestras para que no parpadee.
 vec3 sampleSky(samplerCube sky, vec3 direction, vec3 dx, vec3 dy) {
     vec3 color = texture(sky, direction).rgb;

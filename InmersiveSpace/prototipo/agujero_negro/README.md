@@ -1,7 +1,11 @@
 # Agujero negro de Schwarzschild
 
-Demo independiente (C++17, raylib, GLSL 330): la caída a un agujero negro sin rotación de
-4,3 millones de masas solares, con un rayo de luz por píxel. También se puede pilotar la nave y cruzar el horizonte en los dos sentidos.
+Demo independiente (C++17, raylib 6.2, GLSL 330): la caída a un agujero negro sin rotación de
+4,3 millones de masas solares, con un rayo de luz por píxel. También se puede pilotar la nave y
+cruzar el horizonte en los dos sentidos.
+
+Para ver la marea, la rotura de una sonda y lo que ve un observador lejano está
+[`laboratorio_agujero`](../laboratorio_agujero), que usa una copia de este shader.
 
 ## Compilar y ejecutar
 
@@ -20,24 +24,54 @@ se descarga raylib 6.2.
 ./build/agujero_negro --captura foto.png 5 0 0 0 1 0
 ```
 
+## Modos
+
+| Modo | Qué hace | Tecla |
+|---|---|---|
+| Caída física | Al abrir: cae sola desde 20 r_s hasta 0,05 r_s, pasando por el horizonte | |
+| Vuelo libre | La nave se pilota y puede entrar y salir | F |
+| Observador quieto | Distancia fija, siempre fuera del horizonte | E |
+
+Pulsando F o E otra vez se vuelve a la caída. Desde el vuelo libre sigue donde esté la nave; desde el
+observador quieto, donde se había dejado.
+**C** cambia el aspecto a cinematográfico en cualquiera de los tres.
+
 ## Controles
 
 | Tecla | Acción |
 |---|---|
 | Mouse | Mirar alrededor; en vuelo libre, orientar la nave |
-| F | Cambiar entre caída física y vuelo libre |
+| F | Caída física o vuelo libre |
 | W / S / A / D | Vuelo libre: avanzar, retroceder y a los lados |
 | Shift | Vuelo libre: turbo |
 | V (mantener) | Mirar hacia atrás |
-| Espacio | Pausar la caída |
-| Flechas | Velocidad del tiempo |
+| Espacio | Pausar la caída y el disco |
+| Flechas | Velocidad del tiempo, de 0,05 a 20 veces la normal |
 | R | Reiniciar |
 | 1 / 2 / 3 | Calidad: media resolución (inicial), dos tercios o completa |
-| C | Modo cinematográfico sí o no; funciona en la caída y en el vuelo libre |
-| T | Doppler sí o no, en el modo físico |
-| E | Observador quieto; la rueda cambia la distancia |
+| C | Modo cinematográfico sí o no; no cambia el movimiento |
+| T | Doppler sí o no; el aspecto cinematográfico nunca lo lleva |
+| E | Observador quieto o caída |
+| Rueda | Con el observador quieto, distancia |
 | Esc | Soltar o capturar el mouse |
 | Q | Salir |
+
+El panel muestra la distancia, la velocidad, el tiempo propio, lo que falta para el horizonte y la
+singularidad, y el ritmo del tiempo.
+
+## Física
+
+Con `c = 1` y `r_s = 1`; para esta masa, `r_s/c` son 42,4 s.
+
+| | |
+|---|---|
+| Caída desde el reposo en el infinito | `beta = sqrt(1/r)`, `dr/dtau = -beta` |
+| Tiempo propio hasta la singularidad | `2/3 r^(3/2)`; desde el horizonte, 28,2 s |
+| Trayectoria de la luz, con `u = 1/r` | `d²u/dphi² = 3/2 u² - u` |
+| Parámetro de impacto crítico (borde de la sombra) | `b_c = 3 sqrt(3)/2` |
+| Corrimiento del cielo para quien cae | `g = 1/(1 + beta cos(a))`, con `a` medido desde la dirección hacia afuera |
+| Giro del disco | `omega = sqrt(1/(2 r³))`, entre 3 y 12 r_s |
+| Brillo | proporcional a `g⁴` |
 
 ## Cómo se dibuja
 
@@ -67,9 +101,8 @@ Solo cambia la imagen: el movimiento y el trazado de rayos son los mismos.
 - **Vuelo libre.** Salir del horizonte es una licencia de juego, y el panel lo dice. La imagen es
   siempre la que vería un observador en caída libre en ese punto: no depende de la velocidad de
   la nave, y por eso no hay saltos al cruzar.
-- **Campo de visión.** Pasa de 70° a 100° entre r = 1,8 y 0,3, y en la caída la cámara se inclina
-  hacia el borde de la sombra. Sin eso, de frente todo sería negro desde r = 0,5.
-
+- **Campo de visión.** Pasa de 70° a 100° entre r = 1,8 y 0,3 (en el modo cinematográfico, de 70° a
+  112° entre 5 y 0,3), y en la caída la cámara se inclina hacia el borde de la sombra. Sin eso, de frente todo sería negro desde r = 0,5.
 - **Observador quieto.** El cielo se dibuja sin corrimiento (E = 1). Para el Doppler del disco
   se usa la energía real, `sqrt(1 - r_s/r)`; con E = 1 el resultado sería incorrecto.
 - **Ritmo del tiempo.** Es proporcional al tiempo que falta: lejos pasan minutos por segundo y
@@ -89,9 +122,27 @@ Solo cambia la imagen: el movimiento y el trazado de rayos son los mismos.
 - El estiramiento de la nave es un efecto visual. En el horizonte, la diferencia de gravedad
   entre los extremos de una nave de 10 m es de unos 0,006 m/s².
 
-## Archivos
+## Validación
 
-`shaders/agujero_negro.fs` (toda la física de la luz), `src/Trazador` (pasa los datos al
-shader), `src/Recursos` (cubemap y texturas HDR), `src/Posproceso` (resplandor),
-`src/Demo` (caída, vuelo libre, controles y panel), `src/Nave`, `src/Validacion`, `src/Fisica.h`.
-La fuente es Open Sans (Apache 2.0, `fonts/OpenSans-LICENSE.txt`).
+`--validar` compara el shader con cálculos hechos aparte:
+
+- **Caída:** el tiempo propio, integrado numéricamente.
+- **Sombra:** su tamaño para quien está quieto y para quien cae, también dentro del horizonte.
+- **Horizonte:** la imagen no salta al cruzarlo.
+- **Rayos:** dirección final, y radio y `g` en el disco, frente a otro cálculo con ecuaciones y
+  coordenadas distintas y en doble precisión.
+
+## Código
+
+| Archivo | Contenido |
+|---|---|
+| `shaders/agujero_negro.fs` | Toda la física de la luz, el disco y las estelas |
+| `src/Trazador` | Pasa los datos al shader; niveles de calidad |
+| `src/Recursos` | Cubemap del cielo y texturas HDR |
+| `src/Posproceso` | Resplandor y tone mapping |
+| `src/Demo` | Caída, vuelo libre, controles y panel |
+| `src/Nave` | La nave y su propulsor |
+| `src/Fisica.h` | Fórmulas de la caída y de la sombra |
+| `src/Validacion` | Comprobaciones de `--validar` |
+
+El cielo es procedural. La fuente es Open Sans (Apache 2.0, `fonts/OpenSans-LICENSE.txt`).

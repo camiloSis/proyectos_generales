@@ -14,6 +14,9 @@ struct InputState {
     bool fire = false;
     bool action = false;    // tecla E: depende del escenario; dura un solo cuadro
     bool mode = false;      // tecla R: depende del escenario; dura un solo cuadro
+    bool probe = false;     // tecla G: depende del escenario; dura un solo cuadro
+    bool flow = false;      // tecla C: depende del escenario; dura un solo cuadro
+    bool map = false;       // tecla P: depende del escenario; dura un solo cuadro
     bool tapRight = false;  // toque corto de la D, que mantenida desplaza; dura un solo cuadro
     bool freeFall = false;  // apaga o enciende el motor; dura un solo cuadro
 };

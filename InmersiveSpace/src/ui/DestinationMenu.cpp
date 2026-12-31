@@ -20,6 +20,7 @@ constexpr Color kAccent{120, 185, 255, 255};
 constexpr Color kText{235, 240, 250, 255};
 constexpr Color kMuted{150, 162, 188, 255};
 constexpr Color kWarning{255, 200, 110, 255};
+constexpr Color kObserved{120, 220, 160, 255};
 
 void panel(Rectangle area, Color color) {
     DrawRectangleRounded(area, std::min(16.0f / std::min(area.width, area.height), 1.0f), 8, color);
@@ -287,12 +288,13 @@ void DestinationMenu::drawCard(const Layout& area) const {
     fonts_.draw(d.name.c_str(), x, y, titleSize, kText, true);
     y += 40.0f;
     fonts_.draw(d.category.c_str(), x, y, 17.0f, kAccent);
-    if (d.hypothetical) {
-        const float badge = x + fonts_.width(d.category.c_str(), 17.0f) + 14.0f;
-        const float badgeWidth = fonts_.width("HIPOTÉTICO", 14.0f, true) + 18.0f;
-        DrawRectangleRounded({badge, y - 1.0f, badgeWidth, 21.0f}, 0.5f, 6, Fade(kWarning, 0.25f));
-        fonts_.draw("HIPOTÉTICO", badge + 9.0f, y + 2.0f, 14.0f, kWarning, true);
-    }
+    const bool observed = d.evidence == Evidence::Observed;
+    const char* backing = observed ? "OBSERVADO" : d.evidence == Evidence::Theoretical ? "TEÓRICO" : "LICENCIA DEL JUEGO";
+    const Color backingColor = observed ? kObserved : d.evidence == Evidence::Theoretical ? kAccent : kWarning;
+    const float badge = x + fonts_.width(d.category.c_str(), 17.0f) + 14.0f;
+    const float badgeWidth = fonts_.width(backing, 14.0f, true) + 18.0f;
+    DrawRectangleRounded({badge, y - 1.0f, badgeWidth, 21.0f}, 0.5f, 6, Fade(backingColor, 0.25f));
+    fonts_.draw(backing, badge + 9.0f, y + 2.0f, 14.0f, backingColor, true);
     y += 32.0f;
 
     BeginScissorMode(static_cast<int>(area.card.x), static_cast<int>(y), static_cast<int>(area.card.width),

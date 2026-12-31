@@ -114,7 +114,7 @@ SceneSpec readScene(const json& entry) {
         {"mirador", SceneType::Lookout}, {"gusano_saturno", SceneType::SaturnWormhole},
         {"gargantua", SceneType::Gargantua}, {"planeta_agua", SceneType::WaterPlanet},
         {"planeta_hielo", SceneType::IcePlanet}, {"teseracto", SceneType::Tesseract},
-        {"estacion_giratoria", SceneType::SpinStation}};
+        {"estacion_giratoria", SceneType::SpinStation}, {"agujero_blanco", SceneType::WhiteHole}};
     SceneSpec scene;
     scene.type = lookUp(types, entry.at("tipo").get<std::string>());
     scene.shape = entry.value("forma", "");
@@ -145,7 +145,7 @@ SceneSpec readScene(const json& entry) {
 
     if (entry.contains("panoramas")) {
         const json& p = entry["panoramas"];
-        scene.panoramas = {p.value("este", ""), p.value("otro", "")};
+        scene.panoramas = {p.value("este", ""), p.value("otro", ""), p.value("antiverso", "")};
     }
     if (entry.contains("giro")) scene.spin = std::clamp(entry["giro"].get<float>(), 0.0f, 0.99f);
     if (entry.contains("cielo")) scene.sky = readSky(entry["cielo"]);
@@ -224,7 +224,9 @@ Destination readDestination(const json& entry) {
     d.description = entry.value("descripcion", "");
     d.note = entry.value("nota", "");
     d.sources = entry.value("fuentes", std::vector<std::string>{});
-    d.hypothetical = entry.value("hipotetico", false);
+    static const std::map<std::string, Evidence> evidences{
+        {"observado", Evidence::Observed}, {"teorico", Evidence::Theoretical}, {"licencia", Evidence::License}};
+    d.evidence = lookUp(evidences, entry.at("evidencia").get<std::string>());
     d.distance = readQuantity(entry, "distancia");
     d.mass = readQuantity(entry, "masa");
     d.radius = readQuantity(entry, "radio");

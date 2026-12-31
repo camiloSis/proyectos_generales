@@ -14,13 +14,13 @@ struct Quantity {
     std::string text;  // listo para mostrar
 };
 
-enum class SceneType { Free, BlackHole, Quasar, Pulsar, Star, Nebula, System, Galaxy, Wormhole, Lookout, SaturnWormhole, Gargantua, WaterPlanet, IcePlanet, Tesseract, SpinStation };
+enum class SceneType { Free, BlackHole, Quasar, Pulsar, Star, Nebula, System, Galaxy, Wormhole, Lookout, SaturnWormhole, Gargantua, WaterPlanet, IcePlanet, Tesseract, SpinStation, WhiteHole };
 
 // Los escenarios tienen clase propia (src/scenes); los demás tipos los construye Scene.
 inline bool isScenario(SceneType type) {
     return type == SceneType::Lookout || type == SceneType::SaturnWormhole || type == SceneType::Gargantua ||
            type == SceneType::WaterPlanet || type == SceneType::IcePlanet || type == SceneType::Tesseract ||
-           type == SceneType::SpinStation;
+           type == SceneType::SpinStation || type == SceneType::WhiteHole;
 }
 
 struct PlanetSpec {
@@ -48,6 +48,7 @@ struct CompanionSpec {
 // Imágenes de assets/textures para el cielo de este universo y del otro.
 struct PanoramaSpec {
     std::string home, other;
+    std::string antiverse;  // al otro lado del anillo de Gargantúa con rotación
 };
 
 // Foto de assets/textures/fotos sobre el cielo. Ángulos en grados; la nave llega mirando a 0, 0.
@@ -105,6 +106,9 @@ struct SceneSpec {
     std::vector<PlanetSpec> planets;
 };
 
+// Qué respalda un destino; lo muestra su ficha.
+enum class Evidence { Observed, Theoretical, License };
+
 struct Destination {
     std::string name;
     std::string category;
@@ -114,7 +118,7 @@ struct Destination {
     Quantity distance;
     Quantity mass;
     Quantity radius;
-    bool hypothetical = false;
+    Evidence evidence = Evidence::License;
     SceneSpec scene;
 };
 

@@ -20,6 +20,7 @@ struct LensScene {
     float discOuter = 8.0f;
     Color color = WHITE;
     float halo = 0.0f;
+    bool white = false;         // agujero blanco: la sombra es luz que sale
     bool cinematic = false;     // vetas finas y color según la distancia, no según el calor
     float doppler = 1.0f;       // 0: el disco se ve igual por los dos lados
     float discRate = 1.0f;      // radianes por segundo en el borde interior
@@ -38,6 +39,10 @@ struct LensScene {
     float starActivity = 0.3f;
     float starStretch = 1.0f;   // hacia el agujero
 
+    bool backdrop = false;   // solo con rotación: pinta el fondo sin escribir profundidad
+    // Solo con rotación: el antiverso tapará lo que se vea de él desde la cámara, que está allí o no.
+    bool covered = false, beyond = false;
+    // Solo con rotación, la mirada sale del otro lado del anillo singular.
     bool otherSide = false;  // al cruzar un agujero de gusano se intercambian los cielos
     Vector3 frame[3] = {{1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}};
 };

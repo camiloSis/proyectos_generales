@@ -50,11 +50,14 @@ add_executable(juego_naves
     src/scenes/SpinStation.cpp
     src/scenes/Tesseract.cpp
     src/scenes/WaterPlanet.cpp
+    src/scenes/WhiteHole.cpp
     src/systems/Audio.cpp
     src/systems/Collision.cpp
     src/systems/Debris.cpp
     src/systems/FrameBudget.cpp
+    src/systems/FallingProbe.cpp
     src/systems/Gravity.cpp
+    src/systems/PhysicalFall.cpp
     src/systems/SpinBall.cpp
     src/systems/HoleFlight.cpp
     src/systems/MissionClock.cpp
@@ -63,8 +66,11 @@ add_executable(juego_naves
     src/systems/Tide.cpp
     src/core/AssetManager.cpp
     src/ui/DestinationMenu.cpp
+    src/ui/ErgosphereMap.cpp
     src/ui/Fonts.cpp
     src/ui/Hud.cpp
+    src/ui/PenroseMap.cpp
+    src/world/Beacon.cpp
     src/world/BodyPainter.cpp
     src/world/Destination.cpp
     src/world/FrozenClouds.cpp
@@ -82,6 +88,10 @@ add_executable(juego_naves
     src/world/RingShip.cpp
     src/world/Skybox.cpp
     src/world/Snowfall.cpp
+    src/world/Ergosphere.cpp
+    src/world/Outflow.cpp
+    src/world/RingGate.cpp
+    src/world/SpaceFlow.cpp
     src/world/Planet.cpp
     src/world/Galaxy.cpp
     src/world/SoftDot.cpp

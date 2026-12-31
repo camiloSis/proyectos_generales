@@ -9,6 +9,7 @@
 #include "scenes/SpinStation.h"
 #include "scenes/Tesseract.h"
 #include "scenes/WaterPlanet.h"
+#include "scenes/WhiteHole.h"
 
 std::optional<Vector3> Scenario::aim() const {
     return ship().position() + ship().forward() * config::kAimDistance;
@@ -23,6 +24,7 @@ std::unique_ptr<Scenario> makeScenario(const SceneSpec& spec, const ScenarioReso
         case SceneType::IcePlanet: return std::make_unique<IcePlanet>(resources);
         case SceneType::Tesseract: return std::make_unique<Tesseract>(resources);
         case SceneType::SpinStation: return std::make_unique<SpinStation>(spec);
+        case SceneType::WhiteHole: return std::make_unique<WhiteHole>(resources, spec);
         default: return nullptr;
     }
 }

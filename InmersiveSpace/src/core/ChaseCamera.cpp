@@ -27,6 +27,10 @@ void ChaseCamera::widen(float degrees) {
     camera_.fovy = config::kCameraFov + degrees;
 }
 
+void ChaseCamera::carry(Vector3 axis, float angle) {
+    turnHeading(yaw_, pitch_, axis, angle);
+}
+
 void ChaseCamera::raise(float height) {
     camera_.position.y += height;
     camera_.target.y += height;

@@ -12,6 +12,7 @@
 #include "world/Destination.h"
 
 class BodyPainter;
+class Fonts;
 class ShipModel;
 
 // Lo que ya está cargado y los escenarios comparten en vez de duplicar.
@@ -58,6 +59,8 @@ public:
     virtual std::string message() const { return {}; }  // aviso destacado
     virtual std::vector<ScenarioLabel> labels() const { return {}; }
     virtual std::vector<ScenarioReadout> readouts() const { return {}; }
+    // Instrumentos propios del lugar, sobre el panel de datos.
+    virtual void drawInstruments(const Fonts&) const {}
     virtual const char* help() const = 0;
     // Segundos que pasan en la Tierra por cada uno a bordo.
     virtual double earthPace() const { return 1.0; }

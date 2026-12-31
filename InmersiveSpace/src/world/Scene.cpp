@@ -120,7 +120,8 @@ void Scene::build(const Destination& destination, unsigned int seed) {
         case SceneType::WaterPlanet:
         case SceneType::IcePlanet:
         case SceneType::Tesseract:
-        case SceneType::SpinStation: break;
+        case SceneType::SpinStation:
+        case SceneType::WhiteHole: break;
         case SceneType::BlackHole:
         case SceneType::Quasar: addCentral(destination, Look::BlackHole); break;
         case SceneType::Pulsar: addCentral(destination, Look::NeutronStar); break;

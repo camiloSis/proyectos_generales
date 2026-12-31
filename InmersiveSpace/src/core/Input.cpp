@@ -44,6 +44,9 @@ InputState Input::poll() {
     state.freeFall = IsKeyPressed(KEY_F);
     state.action = IsKeyPressed(KEY_E);
     state.mode = IsKeyPressed(KEY_R);
+    state.probe = IsKeyPressed(KEY_G);
+    state.flow = IsKeyPressed(KEY_C);
+    state.map = IsKeyPressed(KEY_P);
     if (IsKeyPressed(KEY_D)) {
         rightHeld_ = 0.0f;
     } else if (rightHeld_ >= 0.0f) {

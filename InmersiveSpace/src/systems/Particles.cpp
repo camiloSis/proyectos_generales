@@ -64,6 +64,13 @@ void Particles::shift(Vector3 offset) {
     for (Particle& p : pool_) p.position += offset;
 }
 
+void Particles::turn(Vector3 center, Vector3 axis, float angle) {
+    for (Particle& p : pool_) {
+        p.position = center + Vector3RotateByAxisAngle(p.position - center, axis, angle);
+        p.velocity = Vector3RotateByAxisAngle(p.velocity, axis, angle);
+    }
+}
+
 void Particles::draw(const Camera3D& camera) const {
     const Vector3 forward = Vector3Normalize(camera.target - camera.position);
     const Vector3 right = Vector3Normalize(Vector3CrossProduct(forward, camera.up));

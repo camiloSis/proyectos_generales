@@ -32,6 +32,9 @@ cmake --build build -j
 | F | Apagar o encender el motor (caída libre) |
 | Clic izquierdo | Disparar (se puede mantener) |
 | E | Acción del escenario, si tiene (la indica la barra inferior) |
+| P | En Gargantúa: mostrar u ocultar el diagrama de Penrose. Con él abierto, F inicia una caída física |
+| C | En Gargantúa: mostrar u ocultar el espacio cayendo como una cascada; en Gargantúa con rotación, la ergosfera |
+| G | En Gargantúa: soltar una sonda, con la nave quieta; en el agujero blanco, lanzar una roca |
 | R | En Gargantúa con rotación: modo película o realista; en la estación giratoria: a pie o desde el eje |
 | Flechas izq. / der. | Giro del agujero negro, en Gargantúa con rotación; largo del túnel, en el gusano junto a Saturno |
 | Flechas arriba / abajo | Radio del gusano junto a Saturno; fuerza del lanzamiento, en la estación giratoria |
@@ -132,10 +135,11 @@ Están en `assets/destinos.json`; se pueden agregar sin recompilar. Campos:
 - `nombre`, `categoria`, `descripcion`, `nota` (opcional) y `fuentes` (lista de enlaces).
 - `distancia`, `masa` y `radio`: `{"valor": 8.6, "unidad": "años luz"}`, o `null` si no
   hay un dato verificado. Opcionales: `prefijo`, `detalle` y `texto` (reemplaza a la cifra).
-- `hipotetico`: `true` para lo que nunca se ha observado.
+- `evidencia`: `observado`, `teorico` (la física lo permite, pero no se ha visto) o `licencia` (lugar o
+  aspecto inventado para el juego). Es obligatorio y se muestra en la ficha.
 - `escena`: `tipo` (`agujero_negro`, `cuasar`, `pulsar`, `estrella`, `nebulosa`, `sistema`,
-  `galaxia`, `gusano`, `libre`, `mirador`, `gusano_saturno`, `gargantua`, `planeta_agua`, `planeta_hielo`, `teseracto` o
-  `estacion_giratoria`), `radio` y `llegada` en unidades del juego, `color`, y
+  `galaxia`, `gusano`, `libre`, `mirador`, `gusano_saturno`, `gargantua`, `planeta_agua`, `planeta_hielo`, `teseracto`,
+  `estacion_giratoria` o `agujero_blanco`), `radio` y `llegada` en unidades del juego, `color`, y
   opciones según el tipo. Para el aspecto: `celdas` y `actividad` (0 a 1) en estrellas;
   `haces`, `chorros`, `viento` y `campo` (0 a 1) en púlsares; `textura` en planetas
   (`oceano`, `desierto`, `luna`, `hielo`, `gas_calido`, `gas_azul`, `lava`, `venus`, `marte`,
@@ -145,7 +149,7 @@ Están en `assets/destinos.json`; se pueden agregar sin recompilar. Campos:
   rota. En `companera`, `estirada` (1 a 2) y `pierde_gas`; `disco_hasta` es el radio del disco en radios del agujero.
   `panoramas`: `{"este": "a.jpg", "otro": "b.jpg"}`, el cielo de este universo y el del otro:
   imágenes equirectangulares (2:1) JPG o PNG de `assets/textures`. Sin `este` se usa el mapa de
-  estrellas; `otro` solo vale en los gusanos, el mirador y Gargantúa. Si la imagen falta o no es
+  estrellas; `otro` solo vale en los gusanos, el mirador y Gargantúa, y `antiverso`, en Gargantúa con rotación. Si la imagen falta o no es
   2:1 se genera un cielo, y el motivo sale en la terminal.
   `cielo`: cómo se ve el fondo, en los destinos que no son gusanos ni escenarios: `vista`
   (`[derecha, arriba, inclinación]` en grados: qué parte del panorama queda al frente), `brillo`,
@@ -184,6 +188,24 @@ recursos al llegar y los libera al salir.
   resplandor. E activa o quita el efecto Doppler y el corrimiento gravitatorio, que por defecto
   no se muestran. La gravedad y el interior funcionan como en los demás agujeros negros
   (`HoleFlight`), con las mismas licencias.
+  Con G, la nave quieta suelta otra nave sin tripulación (`FallingProbe`) que cae con velocidad `β = √(r_s/r)`. Un
+  segundo de su reloj se ve durar `1/(1 − β)`, así que sus destellos se espacian y su giro se frena; su luz llega con
+  `g = 1 − β`, más roja y `g⁴` veces menos intensa (`Beacon`). Nunca se la ve cruzar.
+  Un visor la muestra ampliada, con una raya por cada destello visto; en la escena su tamaño también
+  está exagerado. "Tu reloj" es
+  el de alguien muy lejano: a 17 radios el real iría un 3 % más lento. Si mueves la nave, las
+  lecturas no cambian, aunque en la realidad sí lo harían.
+  Con C se ve el espacio caer como una cascada (`SpaceFlow`, coordenadas de Painlevé-Gullstrand): la
+  rejilla y las partículas bajan a `β` veces la velocidad de la luz, y entre dos anillos pasa siempre
+  el mismo tiempo. La esfera verde es el horizonte, donde `β = 1`; dentro, en rojo, el espacio cae más
+  rápido que la luz. Es un diagrama: se dibuja sin la curvatura de la luz, y por eso la esfera es más
+  pequeña que la sombra. En la realidad tampoco se vería lo que hay dentro.
+  Con P se abre un diagrama de Penrose (`PenroseMap`): la luz va siempre a 45°, y el cono amarillo es
+  todo lo que puede pasarle a la nave. Vale para la caída física (`PhysicalFall`), que empieza con F
+  y el mapa abierto: `dr/dτ = −β` y `dv/dτ = 1/(1 + β)`, hasta la singularidad. Dentro del horizonte el
+  cono solo toca la singularidad. El interior dura unas décimas de segundo, así que se ve en cámara
+  lenta, y el panel dice cuánto. En vuelo libre el mapa figura como no disponible, porque salir del
+  horizonte no tiene lugar en él. El origen de `v` es arbitrario: aquí es 0 al cruzar.
 - **Gargantúa con rotación:** el mismo lugar con un agujero que gira, de 0 a 0,99 del máximo; las
   flechas lo cambian. `kerr.fs` integra las geodésicas de Kerr en coordenadas de Kerr-Schild, que no
   fallan en el horizonte, y `Kerr.cpp` da el observador, los horizontes y la última órbita estable,
@@ -195,10 +217,29 @@ recursos al llegar y los libera al salir.
   escala: un radio de Schwarzschild son 1,97 unidades astronómicas, y el HUD muestra la distancia en ellas.
   Licencias de juego: los 12 000 K se eligieron por el color, porque un disco real sería mucho más
   caliente, y su brillo está comprimido para que no se queme; la gravedad sobre la nave sigue siendo la de Paczyński–Wiita, medida desde el
-  horizonte achatado, y no la arrastra el giro; más allá del horizonte interior se muestra lo que se
+  horizonte achatado; más allá del horizonte interior se muestra lo que se
   ve desde su borde, porque allí la métrica deja de ser fiable; el giro cambia a voluntad, y el disco
   se acomoda al instante. La vista de la sombra (D) quita el disco y aclara un poco el cielo para que
   se distinga el borde.
+  **Ergosfera** (`Ergosphere`, `ErgosphereMap`, tecla C): el espacio gira y arrastra la nave a
+  `ω = 2ar / ((r² + a²)² − a²Δ sin²θ)`, con `M = 1`. Fuera de `r_E = 1 + √(1 − a² cos²θ)` el motor puede
+  anular ese giro; dentro, el mínimo posible es el de un rayo de luz lanzado en contra, que ya es
+  positivo. La nave, su rumbo y la cámara giran juntos, y por eso son las estrellas las que dan vueltas.
+  Licencias: con el motor encendido, la gravedad nunca gasta más del 60 % de su potencia, para poder
+  salir; dentro del horizonte el arrastre se desvanece; y el dibujo no se curva con la luz.
+  **Anillo singular y antiverso** (`RingGate`, `antiverse.fs`): con giro, la singularidad es un anillo de
+  radio `a` en el ecuador. Dentro del horizonte aparece poco a poco; su hueco se cruza, y al otro lado hay otro
+  cielo y la gravedad repele. Tocar el anillo destruye la nave y la devuelve al punto de llegada. Con
+  poco giro el anillo es demasiado pequeño para pasar. Es teórico y con licencias: un interior así probablemente
+  sea inestable; el cielo del antiverso es el nuestro con los colores cambiados; la imagen es artística, no
+  un trazado exacto; y la repulsión es más suave que la real (la cuarta parte, y nula en el centro).
+- **Agujero blanco:** (`WhiteHole`, `Outflow`) destino teórico. `blackhole.fs` traza los mismos rayos que en un
+  agujero negro, pero donde habría sombra se ve la luz que sale del horizonte. La gravedad atrae como la de
+  un agujero negro de la misma masa. Nada entra, sin necesidad de una pared: hacia dentro no se puede
+  avanzar más rápido que la luz, que allí va a `(1 − β) c`, y eso se anula en el horizonte. La
+  materia sale a `β c` y la gravedad la frena. Con G se lanzan rocas para probarlo. Licencias: la expulsión,
+  los colores y que la materia arrastre las rocas; el motor vence la gravedad junto al horizonte; y lejos
+  la nave supera la velocidad de la luz, como en todo el juego.
 - **Planeta de agua:** mar sin orillas con olas de Gerstner, espuma, bruma y el cielo reflejado
   (`Ocean`). La fórmula de las olas está en `waves.glsl` y en `Ocean.cpp`, y deben coincidir:
   así la nave toca el agua que se ve. Cada 107 segundos pasa una ola gigante, con aviso en

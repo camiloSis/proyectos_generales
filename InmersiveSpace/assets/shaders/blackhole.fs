@@ -18,6 +18,7 @@ uniform float discRate;  // radianes por segundo en el borde interior
 uniform int cinematic;   // vetas finas y color segun la distancia
 uniform float shifting;  // 0: sin corrimiento de color ni de brillo
 uniform vec4 hotSpot;    // materia recien caida: posicion y brillo
+uniform int white;       // agujero blanco: del horizonte solo sale luz
 uniform float halo;      // resplandor de un cuasar
 
 uniform vec4 star;       // companera: posicion respecto al agujero y radio; w = 0, no hay
@@ -94,6 +95,26 @@ vec4 discGas(vec3 p, vec3 travel, float observerRate, float pixel) {
     float ring = (r - length(hotSpot.xyz)) / 0.8;
     light *= 1.0 + hotSpot.w * (0.35 + 5.0 * exp(-spread * spread * 1.6 - ring * ring));
     return vec4(color * light, clamp(edge * (0.35 + 0.6 * density), 0.0, 0.96));
+}
+
+// Rayos de luz que fluyen hacia fuera. around: direccion en torno al centro de la vista;
+// edge: 0 en el centro y 1 en el borde de lo que seria la sombra.
+float whiteRays(vec2 around, float edge) {
+    float flow = edge * 1.1 - time * 0.55;
+    return noise(vec3(around * 5.0, flow)) * 0.45 + noise(vec3(around * 13.0, flow * 1.4 + 5.0)) * 0.35 +
+           noise(vec3(around * 31.0, flow * 1.8 + 9.0)) * 0.2;
+}
+
+// Lo que sale del horizonte de un agujero blanco. p: punto donde nace el rayo.
+vec3 whiteLight(vec3 p, vec2 around, float edge, float D) {
+    float boil = noise(p * 5.0 + vec3(0.0, 0.0, time * 0.3)) * 0.6 + noise(p * 12.0 - vec3(0.0, time * 0.5, 0.0)) * 0.4;
+    // Hacia el centro los rayos se juntarian: alli solo se ve el gas.
+    float rays = mix(0.5, whiteRays(around, edge), smoothstep(0.05, 0.45, edge));
+    float gas = smoothstep(0.25, 0.75, mix(boil, rays, 0.65));
+    vec3 color = mix(vec3(1.0, 0.98, 0.94), discColor, clamp(edge * edge * 0.75 + 0.9 * (1.0 - gas) - 0.1, 0.0, 1.0));
+    float light = 0.62 + 0.7 * gas + 0.5 * exp(-edge * edge * 9.0) + 0.9 * smoothstep(0.93, 1.0, edge);
+    // De cerca llena la vista: se atenua como lo haria una camara.
+    return color * light * mix(0.9, 1.0, smoothstep(1.0, 6.0, D));
 }
 
 void main() {
@@ -213,7 +234,11 @@ void main() {
         phi = end;
         if (escaped) break;
         // Dentro de la esfera de fotones y bajando: ya no puede salir.
-        if (nextU > 0.6667 && nextDu > 0.0) break;
+        if (white == 1 ? nextU >= 1.0 : nextU > 0.6667 && nextDu > 0.0) {
+            // El punto exacto del horizonte del que salio.
+            if (white == 1) phi -= h * clamp((nextU - 1.0) / max(nextU - u, 1e-5), 0.0, 1.0);
+            break;
+        }
         u = nextU;
         du = nextDu;
         position = next;
@@ -227,7 +252,29 @@ void main() {
         hit = D + 0.9;  // sombra: tapa lo que hay detras, no el chorro de este lado
     }
     float edge = sine * D / (2.6 * max(energy, 1e-4));  // 1 en el borde de la sombra
-    if (escaped && inwardCos > 0.0) color += open * discColor * halo * exp((1.0 - max(edge, 1.0)) * 0.55);
+    if (white == 1) {
+        // Ejes fijos en torno a la linea de vision: no saltan salvo mirando desde un polo.
+        vec3 pole = abs(outward.y) < 0.95 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+        vec3 east = normalize(cross(pole, outward));
+        vec2 around = vec2(dot(sideways, east), dot(sideways, cross(outward, east)));
+        // Angulo de la vista respecto al del borde, que de cerca pasa de 90 grados. Se calcula para
+        // quien esta quieto y se pasa a este observador.
+        float sinEdge = 2.598076 * sqrt(max(1.0 - 1.0 / D, 0.0)) / D;
+        float cosEdge = sqrt(max(1.0 - sinEdge * sinEdge, 0.0)) * (D < 1.5 ? -1.0 : 1.0);
+        cosEdge = (cosEdge + fall) / (1.0 + fall * cosEdge);
+        cosEdge = (cosEdge - w) / (1.0 - w * cosEdge);
+        edge = acos(clamp(-seenCos, -1.0, 1.0)) / max(acos(clamp(cosEdge, -1.0, 1.0)), 1e-3);
+        if (!escaped) {
+            color += whiteLight(cos(phi) * outward + sin(phi) * sideways, around, clamp(edge, 0.0, 1.0), D);
+            hit = D;  // lo que hay detras queda tapado
+        } else {
+            float beyond = max(edge, 1.0) - 1.0;
+            float rays = whiteRays(around, edge);
+            color += open * discColor * halo * (1.1 * exp(-beyond * 5.0) + 0.9 * rays * rays * exp(-beyond * 1.1)) * mix(0.5, 1.0, smoothstep(1.0, 6.0, D));
+        }
+    } else if (escaped && inwardCos > 0.0) {
+        color += open * discColor * halo * exp((1.0 - max(edge, 1.0)) * 0.55);
+    }
     finalColor = vec4(clamp(color, 0.0, 30.0), 1.0);
     gl_FragDepth = hit < 0.0 ? 1.0 : depthOf(direction, hit);
 }

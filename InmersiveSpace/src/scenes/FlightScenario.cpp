@@ -15,6 +15,12 @@ void FlightScenario::placeShip(Vector3 position, float yaw, float pitch) {
     camera_.snap(ship_);
 }
 
+void FlightScenario::carryShip(Vector3 center, Vector3 axis, float angle) {
+    ship_.carry(center, axis, angle);
+    camera_.carry(axis, angle);
+    particles_.turn(center, axis, angle);
+}
+
 void FlightScenario::update(const InputState& input, float dt) {
     time_ += dt;
     steer(input, dt);
@@ -73,8 +79,10 @@ void FlightScenario::draw() {
     BeginMode3D(view);
     resources_.painter.begin(view, time_);
     drawPlace(view);
-    resources_.shipModel.draw(ship_, lightDirection(), shipShape());
-    resources_.shipModel.drawFlames(ship_, resources_.painter, time_);
+    if (shipShown()) {
+        resources_.shipModel.draw(ship_, lightDirection(), shipShape());
+        resources_.shipModel.drawFlames(ship_, resources_.painter, time_);
+    }
     particles_.draw(view);
     drawOver(view);
     EndMode3D();

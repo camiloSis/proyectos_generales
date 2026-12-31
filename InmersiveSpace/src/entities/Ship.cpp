@@ -21,6 +21,20 @@ Quaternion orientationFrom(float yaw, float pitch, float roll) {
     return QuaternionMultiply(QuaternionMultiply(y, x), z);
 }
 
+void turnHeading(float& yaw, float& pitch, Vector3 axis, float angle) {
+    const Vector3 ahead = Vector3RotateByQuaternion({0.0f, 0.0f, -1.0f}, orientationFrom(yaw, pitch, 0.0f));
+    const Vector3 turned = Vector3RotateByAxisAngle(ahead, axis, angle);
+    const float maxPitch = config::kMaxPitchDegrees * DEG2RAD;
+    yaw = std::atan2(-turned.x, -turned.z);
+    pitch = Clamp(std::asin(Clamp(turned.y, -1.0f, 1.0f)), -maxPitch, maxPitch);
+}
+
+void Ship::carry(Vector3 center, Vector3 axis, float angle) {
+    position_ = center + Vector3RotateByAxisAngle(position_ - center, axis, angle);
+    for (Vector3* v : {&knock_, &drift_, &velocity_}) *v = Vector3RotateByAxisAngle(*v, axis, angle);
+    turnHeading(yaw_, pitch_, axis, angle);
+}
+
 void Ship::resumeEngine(Vector3 ahead, float pace) {
     // Lo que ya se movía hacia adelante pasa a ser velocidad del motor.
     mode_ = FlightMode::Powered;
@@ -119,8 +133,30 @@ void Ship::settle(float pace) {
     mode_ = FlightMode::Powered;
 }
 
+void Ship::fall(Vector3 velocity) {
+    mode_ = FlightMode::FreeFall;
+    drift_ = velocity;
+    knock_ = {};
+    speed_ = strafe_ = 0.0f;
+}
+
 void Ship::loseDrift(float fraction) {
     drift_ *= 1.0f - fraction;
+}
+
+void Ship::loseThrust(float fraction) {
+    speed_ *= 1.0f - fraction;
+}
+
+void Ship::push(Vector3 change) {
+    drift_ += change;
+}
+
+void Ship::resist(Vector3 normal, float limit) {
+    for (Vector3* v : {&drift_, &velocity_}) {
+        const float into = Vector3DotProduct(*v, normal);
+        if (into < -limit) *v -= normal * (into + limit);
+    }
 }
 
 void Ship::land(Vector3 normal) {
