@@ -16,6 +16,7 @@
 \usepackage{booktabs}
 \usepackage[dvipsnames]{xcolor}
 \usepackage{tikz}
+\usetikzlibrary{calc}
 \usepackage[titletoc,title]{appendix}
 \usepackage{csquotes}
 \usepackage[hidelinks]{hyperref}
@@ -72,106 +73,1405 @@
 % ============================================================
 \section{Introducción}\label{sec:introduccion}
 
-\subsection{Motivación: por qué no bastan escalares y vectores}
-\guia{desarrollar}{redacción propia, con los libros del núcleo teórico}
+\subsection{Motivación: por qué no bastan escalares y vectores}\label{sec:motivacion}
+
+Una temperatura se describe con un número; una fuerza o una velocidad, con una magnitud y una dirección. Muchas leyes físicas, sin embargo, no describen una cantidad aislada, sino la dependencia lineal de un vector respecto de otro, y para expresarla en general no basta con un escalar ni con un tercer vector.
+
+La conducción del calor lo muestra con claridad. En un material isótropo, el flujo de calor $\bm{q}$ es paralelo al gradiente de temperatura $\nabla\theta$, y un solo número $k$ los relaciona: $\bm{q}=-k\,\nabla\theta$. En un material anisótropo, que conduce mejor en unas direcciones que en otras, el flujo puede desviarse del gradiente. Como multiplicar por un escalar no cambia la recta sobre la que actúa un vector, $k$ debe sustituirse por un objeto que transforme vectores en vectores, el tensor de conductividad $\bm{K}$ \cite[§2.1]{malvern1969}:
+\begin{equation}\label{eq:fourier}
+  \bm{q}=-\bm{K}\,\nabla\theta .
+\end{equation}
+
+El esfuerzo en un sólido plantea el mismo problema. La fuerza por unidad de área $\bm{t}$ que actúa en un punto depende de la orientación de la superficie que se considere, dada por su normal unitaria $\bm{n}$. Por cada punto pasan infinitas superficies, de modo que un único vector $\bm{t}$ no describe el estado del material. El teorema de Cauchy establece que, si $\bm{t}$ varía de forma continua con la posición, la dependencia entre $\bm{n}$ y $\bm{t}$ es lineal, y por tanto queda descrita por un tensor de segundo orden, el tensor de esfuerzos de Cauchy $\bm{\sigma}$ \cite[§1.6]{itskov2007}:
+\begin{equation}\label{eq:cauchy}
+  \bm{t}=\bm{\sigma}\,\bm{n}.
+\end{equation}
+La misma estructura aparece en otras leyes, como muestra la tabla~\ref{tab:leyes}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Leyes físicas en las que un tensor de segundo orden relaciona dos vectores. Adaptada de Malvern \cite[§2.1]{malvern1969}.}
+  \label{tab:leyes}
+  \small
+  \begin{tabular}{llll}
+    \toprule
+    Tensor & Vector de entrada & Vector de salida & Relación \\
+    \midrule
+    Esfuerzo & normal a la superficie, $\bm{n}$ & tracción, $\bm{t}$ & $\bm{t}=\bm{\sigma}\,\bm{n}$ \\
+    Inercia & velocidad angular, $\bm{\omega}$ & momento angular, $\bm{h}$ & $\bm{h}=\bm{I}\,\bm{\omega}$ \\
+    Deformación pequeña & posición relativa, $d\bm{X}$ & desplazamiento relativo, $d\bm{u}$ & $d\bm{u}=\bm{E}\,d\bm{X}$ \\
+    Conductividad térmica & gradiente térmico, $\nabla\theta$ & flujo de calor, $\bm{q}$ & $\bm{q}=-\bm{K}\,\nabla\theta$ \\
+    Conductividad eléctrica & campo eléctrico, $\bm{e}$ & densidad de corriente, $\bm{j}$ & $\bm{j}=\bm{\Sigma}\,\bm{e}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+En coordenadas, cada una de estas relaciones se escribe con una matriz, pero el tensor no se reduce a ella. Los dos vectores existen con independencia del sistema de coordenadas, así que la relación entre ambos también debe hacerlo; lo que depende del sistema son los coeficientes con que se expresa. Para Malvern, esa independencia es precisamente el motivo para estudiar los tensores \cite[§2.1]{malvern1969}.
+
+\begin{ejemplo}\label{ej:conductividad}
+Sea un medio bidimensional cuyo tensor de conductividad tiene, en una base ortonormal $\{\bm{e}_1,\bm{e}_2\}$ y en unidades arbitrarias, las componentes
+\[
+  [\bm{K}]=\begin{pmatrix}2&1\\1&2\end{pmatrix}.
+\]
+Si $\nabla\theta=\bm{e}_1$, la ecuación~\eqref{eq:fourier} da $\bm{q}=-2\,\bm{e}_1-\bm{e}_2$: el flujo no es paralelo al gradiente. Si ahora se giran los ejes $45^\circ$, con $\bm{e}'_1=(\bm{e}_1+\bm{e}_2)/\sqrt2$ y $\bm{e}'_2=(-\bm{e}_1+\bm{e}_2)/\sqrt2$, las componentes pasan a ser
+\[
+  [\bm{K}]'=\begin{pmatrix}3&0\\0&1\end{pmatrix},\qquad
+  [\nabla\theta]'=\frac{1}{\sqrt2}\begin{pmatrix}1\\-1\end{pmatrix},\qquad
+  [\bm{q}]'=-[\bm{K}]'\,[\nabla\theta]'=\frac{1}{\sqrt2}\begin{pmatrix}-3\\1\end{pmatrix}.
+\]
+Todos los números han cambiado, pero $\tfrac{1}{\sqrt2}(-3\,\bm{e}'_1+\bm{e}'_2)=-2\,\bm{e}_1-\bm{e}_2$ es el mismo vector $\bm{q}$. La nueva base revela además las direcciones en que el medio conduce más y menos, con conductividades 3 y 1.
+\end{ejemplo}
+
+La relatividad extiende esta exigencia al espacio-tiempo. Si los dos miembros de una ecuación son tensores que se transforman del mismo modo, basta comprobarla en un sistema inercial para que valga en cualquier otro relacionado con él por una transformación de Lorentz; de ahí la utilidad de los tensores en esa teoría \cite[§1.8]{carroll2014}. Tampoco es necesario que un tensor produzca un vector. El tensor métrico, por ejemplo, toma dos vectores y devuelve un número, su producto escalar \cite[§3.2]{schutz2009}. Una definición general debe abarcar todos estos casos, y es el punto de partida del apartado siguiente.
 
 \subsection{Dos sentidos de «tensor»: objeto multilineal y arreglo de N vías}\label{sec:dos-sentidos}
-\guia{desarrollar}{\cite[§1]{kolda2009}}
 
-\subsection{Objetivo, alcance, notación y organización}
-\guia{sintetizar}{redacción propia}
+La palabra «tensor» se usa hoy con dos sentidos relacionados, pero distintos. Conviene separarlos desde el principio, porque este artículo emplea ambos.
+
+\paragraph{El tensor como objeto multilineal.}
+En física y en geometría, un tensor es una función que toma vectores y vectores duales y devuelve un número real, y que es lineal en cada uno de sus argumentos. Si $V$ es un espacio vectorial real y $V^*$ su dual, un tensor de tipo $(k,l)$ es una aplicación multilineal \cite[§1.6]{carroll2014}
+\begin{equation}\label{eq:multilineal}
+  T:\underbrace{V^*\times\cdots\times V^*}_{k}\times\underbrace{V\times\cdots\times V}_{l}\longrightarrow\mathbb{R}.
+\end{equation}
+Los escalares son los tensores de tipo $(0,0)$ y los vectores, los de tipo $(1,0)$. Las relaciones de la tabla~\ref{tab:leyes} también encajan en esta definición, pues un tensor de tipo $(1,1)$ puede verse como una aplicación de vectores en vectores \cite[§1.6]{carroll2014}.
+
+La definición no menciona componentes: el número que devuelve el tensor no depende del sistema de referencia en que se expresen los vectores. Las componentes aparecen después, al evaluar el tensor en los vectores de una base, y por eso dependen de ella \cite[§3.2]{schutz2009}. Para el tensor métrico $g$ y una base $\{\bm{e}_i\}$, por ejemplo, $g_{ij}=g(\bm{e}_i,\bm{e}_j)$. También es habitual definir los tensores como colecciones de números que se transforman según cierta regla; Carroll reconoce que es una definición práctica, pero advierte que tiende a ocultar su significado geométrico \cite[§1.6]{carroll2014}.
+
+\paragraph{El tensor como arreglo de N vías.}
+En el análisis de datos, un tensor es un arreglo multidimensional
+\begin{equation}\label{eq:arreglo}
+  \mathcal{X}\in\mathbb{R}^{I_1\times I_2\times\cdots\times I_N},
+\end{equation}
+cuyos elementos $x_{i_1 i_2\cdots i_N}$ se localizan con $N$ índices. Un vector es un arreglo de primer orden, una matriz lo es de segundo, y a partir de tres índices se habla de tensores de orden superior \cite[§1]{kolda2009}. Las calificaciones de un sistema de recomendación, por ejemplo, pueden organizarse en un arreglo de usuario, película y tiempo \cite[sec. IX-D]{sidiropoulos2017}. La física cuántica ofrece un uso cercano: en la introducción de Orús a las redes tensoriales, un tensor es un arreglo multidimensional de números complejos \cite[§4.1]{orus2014}.
+
+Los propios autores de este campo señalan la diferencia. Kolda y Bader advierten que su noción no debe confundirse con los tensores de la física y la ingeniería, como el de esfuerzos, que en matemáticas suelen llamarse campos tensoriales \cite[§1]{kolda2009}. Sidiropoulos et al. indican que el término tiene otro significado en física, aunque se ha extendido en varias disciplinas para nombrar lo que antes se llamaba arreglo de múltiples vías \cite[sec. I]{sidiropoulos2017}.
+
+\paragraph{Qué los une y qué los separa.}
+Al fijar una base, todo tensor multilineal queda representado por el arreglo de sus componentes. El paso inverso exige más información, porque un arreglo solo representa un objeto multilineal si se especifica a qué espacios y bases se refieren sus índices. En el ejemplo~\ref{ej:conductividad}, las dos matrices son arreglos distintos y, sin embargo, representan el mismo tensor. En una tabla de calificaciones, en cambio, los índices identifican usuarios, películas y fechas, y los datos no traen consigo una ley de cambio de base. La tabla~\ref{tab:sentidos} resume el contraste.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Los dos sentidos de «tensor» empleados en este artículo. Elaboración propia.}
+  \label{tab:sentidos}
+  \begin{tabular}{p{0.2\textwidth}p{0.35\textwidth}p{0.35\textwidth}}
+    \toprule
+    & Objeto multilineal & Arreglo de N vías \\
+    \midrule
+    Qué es & aplicación lineal en cada argumento & colección de números con $N$ índices \\
+    Papel de los números & componentes respecto de una base & los datos mismos \\
+    Cambio de base & cambian las componentes, no el tensor & no está definido por los datos \\
+    Ejemplos & métrica, esfuerzo, conductividad & calificaciones, señales, imágenes \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+La separación no es absoluta. Kolda y Bader definen también el tensor de orden $N$, de manera más formal, como un elemento del producto tensorial de $N$ espacios vectoriales, cada uno con su propio sistema de coordenadas \cite[§1]{kolda2009}, y observan que el producto de un tensor por una matriz en uno de sus modos se relaciona con un cambio de base cuando el tensor define un operador multilineal \cite[§2.5]{kolda2009}. El apartado~\ref{sec:arreglo} desarrolla esta operación y la sección~\ref{sec:discusion} retoma la comparación.
+
+\paragraph{Convenio de este artículo.}
+Salvo indicación contraria, «tensor» designa aquí el objeto multilineal. El segundo sentido se reserva para el apartado~\ref{sec:arreglo} y para el tratamiento de datos y redes tensoriales (anexos~\ref{an:descomposiciones} y~\ref{an:redes}). Además, se llama \emph{orden} al número de índices. Algunas fuentes lo llaman \emph{rango} \cite[§4.1]{orus2014}, pero ese término se reserva aquí para el número mínimo de tensores de rango uno cuya suma reproduce el tensor dado \cite[§3.1]{kolda2009}.
+
+\subsection{Objetivo, alcance, notación y organización}\label{sec:objetivo}
+
+\paragraph{Objetivo.}
+El objetivo general de este artículo es presentar una visión unificada de los tensores que conecte su origen histórico, sus fundamentos matemáticos y sus aplicaciones en distintas disciplinas. De él se desprenden los siguientes objetivos específicos:
+\begin{enumerate}
+  \item reconstruir las líneas históricas que dieron origen al cálculo tensorial y a las descomposiciones de arreglos;
+  \item exponer los elementos de álgebra y análisis tensorial necesarios para comprender las aplicaciones;
+  \item mostrar cómo se emplean los tensores en relatividad, medios continuos, análisis de datos y física cuántica, mediante casos concretos;
+  \item comparar el tensor como objeto multilineal con el tensor como arreglo de N vías, y precisar qué comparten y en qué difieren.
+\end{enumerate}
+
+\paragraph{Alcance.}
+El artículo es una revisión de carácter introductorio, apoyada en libros de texto y artículos de referencia; no presenta resultados originales. Se dirige a lectores con conocimientos de álgebra lineal y cálculo en varias variables. El cuerpo principal desarrolla las ideas centrales, mientras que los complementos matemáticos y el detalle de cada disciplina se reservan para los anexos. Las limitaciones del trabajo se examinan en el apartado~\ref{sec:limitaciones}.
+
+\paragraph{Notación.}
+Los términos «tensor», «orden» y «rango» se emplean con el sentido fijado en el apartado~\ref{sec:dos-sentidos}. La tabla~\ref{tab:notacion} recoge los símbolos principales.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Notación principal.}
+  \label{tab:notacion}
+  \small
+  \begin{tabular}{ll}
+    \toprule
+    Símbolo & Significado \\
+    \midrule
+    $a,\ \theta,\ k$ & escalares \\
+    $\bm{q},\ \bm{t},\ \bm{\omega}$ & vectores \\
+    $\bm{K},\ \bm{\sigma},\ \bm{E}$ & tensores de segundo orden \\
+    $[\bm{K}],\ [\bm{K}]'$ & matrices de componentes en la base original y en la nueva \\
+    $V,\ V^*$ & espacio vectorial y su espacio dual \\
+    $\{\bm{e}_i\},\ \{\bm{e}'_i\}$ & base original y base nueva \\
+    $\{\bm{e}^i\}$ & base dual o recíproca \\
+    $\bm{\alpha},\ \alpha_i$ & covector y sus componentes \\
+    ${P^i}_j,\ {Q^i}_j$ & matriz de cambio de base y su inversa \\
+    $T$ & tensor de tipo $(k,l)$ \\
+    $g,\ g_{ij}$ & tensor métrico y sus componentes \\
+    $\Gamma^k_{ij}$ & símbolos de Christoffel \\
+    $\nabla_j$ & derivada covariante respecto de la coordenada $x^j$ \\
+    $h_i,\ v_{\hat\imath}$ & factores de escala y componentes físicas \\
+    $\mathcal{L}_{\bm{v}}$ & derivada de Lie en la dirección de $\bm{v}$ \\
+    $d$ & derivada exterior \\
+    $b_{\alpha\beta},\ K$ & segunda forma fundamental y curvatura de Gauss \\
+    ${R^i}_{jkl},\ R_{ij}$ & tensores de Riemann y de Ricci \\
+    $\mathcal{X},\ x_{i_1 i_2\cdots i_N}$ & arreglo de $N$ vías y sus elementos \\
+    $\otimes$ & producto tensorial \\
+    $\wedge$ & producto exterior de formas \\
+    $\circ$ & producto exterior de vectores, para arreglos \\
+    $\bm{X}_{(n)},\ \times_n$ & matricización y producto de modo $n$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Se adopta el convenio de suma: un índice que aparece una vez como superíndice y otra como subíndice en un mismo término se suma sobre todos sus valores \cite[§1.3]{itskov2007}, de modo que
+\[
+  \bm{v}=v^i\bm{e}_i=\sum_{i=1}^{n}v^i\bm{e}_i .
+\]
+En relatividad, los índices griegos recorren las coordenadas del espacio-tiempo, de 0 a 3, y los latinos solo las espaciales, de 1 a 3 \cite[§1.2]{carroll2014}. Se usa la signatura $(-,+,+,+)$, la misma que emplea Schutz \cite[§3.1]{schutz2009}. Las excepciones, como la notación de índices abstractos, se indican donde aparecen.
+
+\paragraph{Organización.}
+La sección~\ref{sec:historia} resume el desarrollo histórico. Las secciones~\ref{sec:algebra} y~\ref{sec:analisis} exponen el álgebra y el análisis tensorial. La sección~\ref{sec:disciplinas} presenta el papel de los tensores en cada disciplina, y la sección~\ref{sec:casos} reúne los casos de aplicación. La sección~\ref{sec:discusion} compara los dos sentidos de «tensor», señala los puentes entre áreas y examina las limitaciones, y la sección~\ref{sec:conclusiones} recoge las conclusiones. Los anexos contienen complementos de álgebra y geometría (\ref{an:complementos}), funciones tensoriales (\ref{an:funciones}), relatividad (\ref{an:relatividad}), medios continuos (\ref{an:medios}), descomposiciones tensoriales (\ref{an:descomposiciones}) y redes tensoriales (\ref{an:redes}).
 
 % ============================================================
 \section{Contexto histórico}\label{sec:historia}
-\figprev{TikZ}{línea de tiempo histórica}
 
-\subsection{Esfuerzo y deformación en Cauchy, antes del concepto de tensor}
-\guia{sintetizar}{\cite[notas de los caps. 3 y 4]{malvern1969}}
+La idea de tensor no surgió de una sola vez ni en una sola disciplina. En esta sección se distinguen tres líneas: la mecánica de medios continuos, que empleó objetos tensoriales antes de que existiera un concepto general; la geometría y el análisis, donde ese concepto se formuló y adquirió su cálculo; y el estudio de arreglos de datos, que siguió un camino propio en el siglo~XX. La figura~\ref{fig:cronologia} sitúa los hitos principales.
 
-\subsection{Riemann, Christoffel y Lipschitz: la equivalencia de formas cuadráticas}
-\guia{desarrollar}{\cite[§2 y §3]{cogliati2024}}
+\begin{figure}[!tb]
+  \centering
+  \begin{tikzpicture}[
+      font=\footnotesize,
+      hito/.style={anchor=west, text width=11.2cm, inner sep=1pt},
+      fecha/.style={anchor=east, font=\footnotesize\bfseries}]
+    \draw[gray, line width=0.8pt, -latex] (0,0.4) -- (0,-6.75);
+    \foreach \y/\anio/\col/\txt in {
+      0/{1823--1827}/BrickRed/{Cauchy: estado de esfuerzo en un punto y medidas de deformación},
+      1/{1861}/MidnightBlue/{Riemann: símbolos de cuatro índices en la \emph{Commentatio} (publicada en 1876)},
+      2/{1868}/MidnightBlue/{Se publica la lección de habilitación de Riemann},
+      3/{1869}/MidnightBlue/{Christoffel y Lipschitz: equivalencia de formas cuadráticas diferenciales},
+      4/{1884}/MidnightBlue/{Ricci: clasificación de las formas cuadráticas diferenciales},
+      5/{1887}/MidnightBlue/{Ricci: derivada covariante y cantidades «de $p$ índices»},
+      6/{1901}/MidnightBlue/{Ricci y Levi-Civita: memoria sobre el cálculo diferencial absoluto},
+      7/{1915}/MidnightBlue/{Einstein: relatividad general},
+      8/{1927}/OliveGreen/{Hitchcock: un tensor como suma de tensores de rango uno},
+      9/{1944}/OliveGreen/{Cattell: modelo de múltiples vías},
+      10/{1963--1966}/OliveGreen/{Tucker: descomposición que lleva su nombre},
+      11/{1970}/OliveGreen/{Carroll y Chang (CANDECOMP); Harshman (PARAFAC)},
+      12/{1992}/OliveGreen/{White: grupo de renormalización de la matriz densidad (DMRG)}}
+    {
+      \fill[\col] (0,-0.51*\y) circle (2.4pt);
+      \node[fecha] at (-0.2,-0.51*\y) {\anio};
+      \node[hito] at (0.25,-0.51*\y) {\txt};
+    }
+    \begin{scope}[yshift=-7.2cm]
+      \fill[BrickRed] (-0.6,0) circle (2.4pt);
+      \node[anchor=west] at (-0.5,0) {medios continuos};
+      \fill[MidnightBlue] (3.1,0) circle (2.4pt);
+      \node[anchor=west] at (3.2,0) {geometría y análisis};
+      \fill[OliveGreen] (7.2,0) circle (2.4pt);
+      \node[anchor=west] at (7.3,0) {arreglos y redes};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Hitos en la historia de los tensores. La separación entre fechas no está a escala. Elaboración propia a partir de \cite{cogliati2024,kolda2009,malvern1969,orus2014}.}
+  \label{fig:cronologia}
+\end{figure}
 
-\subsection{Ricci y el cálculo diferencial absoluto}
-\guia{desarrollar}{\cite[§4]{cogliati2024}}
-\nota{Cubrir invariantes, derivada covariante y teoría de superficies.}
+\subsection{Esfuerzo y deformación en Cauchy, antes del concepto de tensor}\label{sec:cauchy}
 
-\subsection{Debate historiográfico: invariantes o geometría}
-\guia{sintetizar}{\cite[§1 y §5]{cogliati2024}}
-\nota{La postura de Reich se expone tal como la presenta Cogliati.}
+Entre 1823 y 1827, Augustin-Louis Cauchy mostró que la tracción sobre un plano cualquiera que pasa por un punto puede calcularse a partir de las tracciones sobre tres planos perpendiculares entre sí. El estado de esfuerzo queda así determinado por nueve componentes, y no por un único vector \cite[§3.2]{malvern1969}. El argumento usa un tetraedro con tres caras en los planos coordenados y una cuarta con la orientación deseada, y conduce a la ecuación~\eqref{eq:cauchy}.
 
-\subsection{La memoria de Ricci y Levi-Civita (1901) y la relatividad general}
-\guia{mencionar}{\cite[§1]{cogliati2024}}
+Otros resultados suyos anticipan partes de la teoría que hoy se enuncian para tensores en general. En 1827 estableció la simetría del esfuerzo, válida cuando no hay pares distribuidos \cite[§3.2 y §5.3]{malvern1969}, y en 1828 y 1829, que los esfuerzos principales son siempre números reales \cite[§3.3]{malvern1969}. En lenguaje actual, esto último equivale a decir que un tensor simétrico real de segundo orden tiene valores propios reales.
 
-\subsection{La otra línea: Hitchcock, Cattell, Tucker y las redes tensoriales}
-\guia{sintetizar}{\cite[§1]{kolda2009}; \cite[§3]{orus2014}}
+Cauchy también estudió la deformación: en 1827 introdujo una de las medidas que hoy se escriben como tensores de deformación. Green empleó otra en 1841, y ambos dan nombre a los actuales tensores de Cauchy-Green \cite[§4.5]{malvern1969}. Además, en 1823 presentó a la Academia de París la ley elástica isótropa con dos constantes, dentro de una teoría lineal muy próxima a la actual \cite[§6.2]{malvern1969}.
+
+Hablar aquí de «tensores» es, por tanto, una lectura retrospectiva. Cauchy disponía de los objetos y de sus propiedades, pero no de un concepto que los reuniera con otros del mismo tipo. Ese concepto llegó décadas después y por otra vía.
+
+\subsection{Riemann, Christoffel y Lipschitz: la equivalencia de formas cuadráticas}\label{sec:equivalencia}
+
+El origen del cálculo tensorial puede situarse en la lección de habilitación de Bernhard Riemann, pronunciada en 1854, que introdujo las variedades de varias dimensiones y las métricas que hoy llevan su nombre \cite[§1]{cogliati2024}. En notación actual, una métrica se expresa mediante una forma cuadrática diferencial,
+\begin{equation}\label{eq:forma}
+  F=a_{ij}(x)\,dx^i\,dx^j ,
+\end{equation}
+donde los índices van de 1 a $n$. Como los coeficientes $a_{ij}$ dependen de las coordenadas elegidas, surge una pregunta natural: dadas dos formas $F$ y $F'$, ¿cuándo existe un cambio de coordenadas que transforme una en la otra? Este es el \emph{problema de equivalencia}. En términos geométricos, se trata de decidir si dos expresiones distintas describen la misma métrica.
+
+Riemann abordó un caso particular en la \emph{Commentatio mathematica}, que presentó en 1861 a la Academia de Ciencias de París para un concurso sobre la conducción del calor. Buscaba las condiciones para que una forma pudiera reducirse a una suma de cuadrados, es decir, a una métrica plana. Halló que debían anularse ciertos símbolos de cuatro índices, pero solo demostró que la condición es necesaria \cite[§2]{cogliati2024}. El texto no se publicó hasta 1876, mientras que la lección de habilitación había aparecido en 1868 por iniciativa de Dedekind.
+
+\paragraph{Christoffel.}
+En 1869, Elwin Bruno Christoffel trató el problema general. Para ello introdujo los símbolos de tres índices que hoy llevan su nombre. Los de segunda especie, en notación moderna, son
+\begin{equation}\label{eq:christoffel-hist}
+  \Gamma^{k}_{ij}=\tfrac12\,a^{kr}\left(\frac{\partial a_{ir}}{\partial x^j}+\frac{\partial a_{jr}}{\partial x^i}-\frac{\partial a_{ij}}{\partial x^r}\right),
+\end{equation}
+donde $a^{kr}$ son los elementos de la matriz inversa de $(a_{ij})$. Con ellos volvió a obtener, sin conocer el trabajo inédito de Riemann, los símbolos de cuatro índices $R_{ijkl}$, y dedujo que solo $n^2(n^2-1)/12$ de ellos son independientes. Hoy se reconocen como las componentes del tensor de curvatura \cite[§2]{cogliati2024}.
+
+Christoffel ideó además un procedimiento que, a partir de funciones con $m$ índices que se transforman de cierta manera, produce otras con $m+1$ índices que se transforman del mismo modo. Para un solo índice se escribe
+\begin{equation}\label{eq:covariante-hist}
+  U_{i;j}=\frac{\partial U_i}{\partial x^j}-\Gamma^{k}_{ij}\,U_k .
+\end{equation}
+Es lo que Ricci llamaría más tarde derivada covariante. Christoffel no llegó a definir la noción de tensor, aunque utilizó las propiedades de transformación que hoy la caracterizan. Su solución fue, además, parcial: el resultado general y riguroso llegó unos cincuenta años después, con Élie Cartan \cite[§2]{cogliati2024}.
+
+\paragraph{Lipschitz.}
+En el mismo volumen de la revista de Crelle, Rudolf Lipschitz atacó el problema con otros medios. Mientras Christoffel lo reducía a una cuestión algebraica, Lipschitz recurrió al cálculo de variaciones y a unas coordenadas especiales que generalizan las coordenadas normales de Riemann. Se concentró en el caso que el método de Christoffel dejaba fuera, el de las formas reducibles a coeficientes constantes. Su tratamiento puede considerarse la primera demostración rigurosa de que la anulación de los símbolos de Riemann es también una condición suficiente \cite[§3]{cogliati2024}.
+
+\subsection{Ricci y el cálculo diferencial absoluto}\label{sec:ricci}
+
+Gregorio Ricci-Curbastro convirtió estos procedimientos en un cálculo. Lo hizo de forma gradual, aproximadamente entre 1884 y 1892 \cite[§4]{cogliati2024}.
+
+\paragraph{Invariantes.}
+En los \emph{Principii} de 1884, Ricci se propuso estudiar las formas cuadráticas diferenciales con métodos puramente analíticos y algebraicos. Las clasificó según su \emph{clase}: el menor número $h$ tal que la forma, en $n$ variables, puede escribirse como suma de $n+h$ cuadrados de diferenciales. Las de clase cero corresponden a las variedades planas, y las de clase uno, a las hipersuperficies de un espacio euclídeo \cite[§4.1]{cogliati2024}.
+
+Para estas últimas asoció a la forma dada, de matriz $A$, una segunda forma covariante con ella, de matriz $B$, que generaliza la segunda forma fundamental de las superficies. Bajo un cambio de coordenadas de matriz jacobiana $J$, las dos se transforman igual, $A'=J^{\mathsf T}AJ$ y $B'=J^{\mathsf T}BJ$, de modo que
+\[
+  B'A'^{-1}=J^{\mathsf T}\,(BA^{-1})\,(J^{\mathsf T})^{-1}.
+\]
+Las matrices $BA^{-1}$ y $B'A'^{-1}$ son semejantes y comparten polinomio característico, por lo que sus coeficientes son invariantes \cite[§4.1]{cogliati2024}. En 1886 extendió la idea a los parámetros diferenciales, expresiones formadas con los coeficientes de la forma, funciones arbitrarias y sus derivadas, que conservan su aspecto en cualquier sistema de coordenadas. Fue en ese trabajo donde recurrió por primera vez al procedimiento de Christoffel \cite[§4.2]{cogliati2024}.
+
+\paragraph{Derivada covariante.}
+Ricci dio nombre a la operación en 1887. En la misma nota definió las cantidades «de $p$ índices» mediante su ley de transformación, que en notación actual es
+\begin{equation}\label{eq:transformacion-ricci}
+  U'_{r_1\cdots r_p}=\frac{\partial x^{s_1}}{\partial u^{r_1}}\cdots\frac{\partial x^{s_p}}{\partial u^{r_p}}\;U_{s_1\cdots s_p},
+\end{equation}
+donde $x$ y $u$ son las coordenadas antiguas y las nuevas. Son las componentes de lo que hoy se llama un tensor covariante de orden $p$, aunque Ricci no usó esa palabra. En un artículo de síntesis de 1892 habló de sistemas invariantes de funciones \cite[§4.3]{cogliati2024}.
+
+Ricci comprobó también que las derivadas covariantes segundas de una función conmutan en cualquier variedad, pero que a partir del tercer orden solo lo hacen, en general, en las euclídeas. La diferencia depende de los símbolos de Riemann. Quedó así establecido por primera vez un vínculo directo entre la curvatura y la falta de conmutatividad de la derivada covariante \cite[§4.3]{cogliati2024}, sobre el que vuelve el apartado~\ref{sec:riemann}.
+
+La operación mostró su utilidad en un problema geométrico: hallar sistemas de hipersuperficies mutuamente ortogonales en una variedad de Riemann. Ricci necesitaba condiciones que no dependieran de las coordenadas, y la derivada covariante permitía escribirlas de forma que esa independencia fuera evidente \cite[§4.4]{cogliati2024}.
+
+\paragraph{Teoría de superficies.}
+Desde 1893, Ricci aplicó su cálculo a la teoría de superficies, a la que dedicó las \emph{Lezioni} de 1898. Eligió ese campo porque, al estar muy estudiado, permitía comparar los métodos nuevos con los conocidos. La elección tuvo un coste. En su informe sobre el Premio Real de 1901, Luigi Bianchi juzgó que en ese terreno las ventajas del cálculo eran sobre todo formales, y Angelo Tonolo, alumno de Ricci, sostuvo más tarde que allí el cálculo absoluto parecía complicar cosas sencillas. Cogliati matiza esa valoración: Ricci obtuvo también resultados nuevos y reunió enfoques distintos en un marco común \cite[§4.5]{cogliati2024}.
+
+\subsection{Debate historiográfico: invariantes o geometría}\label{sec:debate}
+
+¿Nació el cálculo tensorial de la geometría o del álgebra? Los historiadores no coinciden. Las posturas que siguen se exponen tal como las presenta Cogliati, que toma partido en la discusión \cite[§1]{cogliati2024}.
+
+\begin{itemize}
+  \item \textbf{Karin Reich} sitúa la raíz principal en la teoría de invariantes. Christoffel y Ricci procederían de esa tradición, y la geometría diferencial habría sido para Ricci un campo de aplicación entre otros.
+  \item \textbf{Ruth Farwell y Christopher Knee} sostienen que el análisis tensorial se desarrolló durante décadas al margen de la geometría métrica, y que fue la relatividad general la que unió ambas.
+  \item \textbf{Luca Dell'Aglio} describe un proceso con varias fuentes, algebraicas, analíticas y geométricas, en el que la geometría fue ganando peso, aunque atribuye el concepto de tensor a fines estrictamente analíticos.
+\end{itemize}
+
+Cogliati defiende que la geometría fue decisiva desde el principio. Sus argumentos son textuales. El propio Christoffel declara que su investigación partió de extender a $n$ dimensiones el problema de qué superficies pueden desarrollarse unas sobre otras. Lipschitz presenta la suya como una ampliación de la teoría de la curvatura de Gauss. Ricci, por su parte, llegó a sus invariantes a través de las hipersuperficies, y a la derivada covariante a través de los sistemas ortogonales \cite[§1 a §4]{cogliati2024}.
+
+Un pasaje de 1884 parece contradecirlo, pues Ricci afirma allí que las interpretaciones geométricas serán meras ilustraciones de la teoría. Cogliati lo atribuye al contexto: la legitimidad de los espacios de más de tres dimensiones era entonces objeto de polémica, y Ricci habría preferido mantenerse al margen \cite[§4]{cogliati2024}. Su conclusión es que no cabe trazar una frontera nítida entre la teoría de invariantes y la geometría diferencial de la época, y que el cálculo absoluto se entiende mejor como fruto de los problemas que abrió la lección de Riemann \cite[§5]{cogliati2024}.
+
+El desacuerdo es, en buena medida, de énfasis: también Reich y Dell'Aglio reconocen que confluyeron varias tradiciones \cite[§5]{cogliati2024}. La discusión tiene, aun así, un eco en este artículo, porque los dos rasgos en disputa, la regla algebraica de transformación y el significado geométrico, son los mismos que aparecen en las definiciones del apartado~\ref{sec:dos-sentidos}.
+
+\subsection{La memoria de Ricci y Levi-Civita (1901) y la relatividad general}\label{sec:memoria}
+
+En 1901, Ricci y su colaborador Tullio Levi-Civita publicaron en \emph{Mathematische Annalen} la memoria «Méthodes de calcul différentiel absolu et leurs applications». En su introducción atribuyen el algoritmo a una observación de Christoffel, pero sitúan la razón de ser del método en su relación íntima con la noción de variedad de $n$ dimensiones, debida a Gauss y a Riemann \cite[§1]{cogliati2024}.
+
+El papel más conocido de este cálculo llegó con la relatividad general, formulada por Albert Einstein en 1915. También influyó en la matemática pura, al ofrecer un marco en el que formular la geometría de Riemann y sus generalizaciones \cite[§1]{cogliati2024}. El apartado~\ref{sec:riemann} y el anexo~\ref{an:relatividad} desarrollan esa relación.
+
+\subsection{La otra línea: Hitchcock, Cattell, Tucker y las redes tensoriales}\label{sec:otra-linea}
+
+El segundo sentido de «tensor» tiene su propia historia. En 1927, Frank L. Hitchcock propuso expresar un tensor como suma de un número finito de tensores de rango uno, y en 1944 Raymond B. Cattell planteó la idea de un modelo de múltiples vías. Ambas propuestas recibieron poca atención hasta que la psicometría las retomó: Ledyard R. Tucker, en los años sesenta, con la descomposición que lleva su nombre, y en 1970, Carroll y Chang, con CANDECOMP, y Harshman, con PARAFAC \cite[§1, §3 y §4]{kolda2009}. Estas dos últimas son la misma descomposición, llamada aquí CP.
+
+Desde la psicometría, las descomposiciones pasaron a la quimiometría, donde suele citarse como primer uso un trabajo de Appellof y Davidson de 1981. En paralelo, la teoría de la complejidad algebraica se interesó por la descomposición de formas bilineales: el algoritmo de Strassen para multiplicar matrices, por ejemplo, equivale a descomponer un tensor de $4\times4\times4$. Más tarde se extendieron al procesamiento de señales, la visión por computador, la minería de datos y la neurociencia \cite[§1]{kolda2009}.
+
+Las redes tensoriales proceden de otro problema, la simulación de sistemas cuánticos de muchos cuerpos. Un hito fue el grupo de renormalización de la matriz densidad (DMRG), que Steve White introdujo en 1992 y que se convirtió en la técnica de referencia para sistemas cuánticos unidimensionales en red. Los avances posteriores en información cuántica impulsaron muchos otros algoritmos \cite[§2]{orus2014}. En estos métodos, un estado cuántico se representa como una red de tensores conectados entre sí que refleja la estructura de su entrelazamiento \cite[§3.2]{orus2014}.
+
+Las dos ramas no están aisladas, ya que parte de los desarrollos sobre redes tensoriales proviene de las aproximaciones de tensores de rango bajo del análisis numérico \cite[§2]{orus2014}. En cambio, las fuentes consultadas no describen un vínculo histórico directo entre Hitchcock o Tucker y el cálculo de Ricci. Comparten objetos algebraicos, pero respondían a preguntas distintas: qué permanece al cambiar de coordenadas, en un caso, y cómo expresar un arreglo mediante piezas más simples, en el otro.
 
 % ============================================================
 \section{Álgebra tensorial}\label{sec:algebra}
 
-\subsection{Espacios vectoriales, bases, producto interno y espacio dual}
-\guia{sintetizar}{\cite[§8 a §14 y §31]{bowenwang1}; \cite[§1.1 a §1.5]{itskov2007}}
-\figprev{TikZ}{base y base dual}
+Esta sección construye los tensores a partir del álgebra lineal. Todos los espacios vectoriales considerados son reales y de dimensión finita $n$.
 
-\subsection{El tensor como aplicación lineal y multilineal}
-\guia{desarrollar}{\cite[§1.6]{itskov2007}; \cite[§33]{bowenwang1}; \cite[§2.3]{wald1984}}
+\subsection{Espacios vectoriales, bases, producto interno y espacio dual}\label{sec:espacios}
 
-\subsection{Producto tensorial, componentes y convenio de suma}
-\guia{desarrollar}{\cite[§1.3 y §1.7]{itskov2007}; \cite[§20 y §33]{bowenwang1}}
+\paragraph{Bases y componentes.}
+Un \emph{espacio vectorial} $V$ es un conjunto cuyos elementos, los vectores, pueden sumarse entre sí y multiplicarse por números reales con las reglas algebraicas habituales. Las flechas del plano, las $n$-tuplas de números y las funciones reales de una variable son ejemplos, aunque el último no tiene dimensión finita \cite[§1.1]{itskov2007}. Una \emph{base} es un conjunto de vectores $\{\bm{e}_1,\dots,\bm{e}_n\}$ linealmente independientes con los que puede formarse cualquier otro. Todas las bases de $V$ tienen el mismo número de elementos, que es la \emph{dimensión} del espacio \cite[§1.2]{itskov2007}. Fijada una base, cada vector se escribe de manera única como
+\begin{equation}\label{eq:componentes-vector}
+  \bm{v}=v^i\bm{e}_i ,
+\end{equation}
+y los números $v^i$ son sus \emph{componentes} \cite[§1.3]{itskov2007}.
+
+\paragraph{Espacio dual.}
+Un \emph{covector} es una función lineal $\bm{\alpha}:V\to\mathbb{R}$. Los covectores forman a su vez un espacio vectorial de dimensión $n$, el \emph{espacio dual} $V^*$. A cada base de $V$ le corresponde una única \emph{base dual} $\{\bm{e}^1,\dots,\bm{e}^n\}$ de $V^*$, determinada por \cite[§31]{bowenwang1}
+\begin{equation}\label{eq:base-dual}
+  \bm{e}^i(\bm{e}_j)=\delta^i_j ,\qquad
+  \delta^i_j=\begin{cases}1,& i=j,\\ 0,& i\neq j.\end{cases}
+\end{equation}
+El covector $\bm{e}^i$ extrae la componente $i$-ésima de un vector: $\bm{e}^i(\bm{v})=v^j\,\bm{e}^i(\bm{e}_j)=v^i$. Todo covector se escribe como $\bm{\alpha}=\alpha_i\bm{e}^i$, con $\alpha_i=\bm{\alpha}(\bm{e}_i)$, de modo que
+\begin{equation}\label{eq:emparejamiento}
+  \bm{\alpha}(\bm{v})=\alpha_i v^i .
+\end{equation}
+Los índices altos corresponden a componentes de vectores, y los bajos, a componentes de covectores.
+
+Aunque $V$ y $V^*$ tienen la misma dimensión, no hay una manera natural de identificarlos: la correspondencia $\bm{e}_i\leftrightarrow\bm{e}^i$ depende de la base elegida. En cambio, el dual del dual sí se identifica con $V$ sin elegir nada, al asociar a cada vector $\bm{v}$ la función $\bm{\alpha}\mapsto\bm{\alpha}(\bm{v})$ \cite[§2.3]{wald1984}. En este sentido, los vectores son funciones lineales de los covectores, igual que los covectores lo son de los vectores.
+
+\paragraph{Producto interno y base recíproca.}
+Un \emph{producto interno} asigna a cada par de vectores un número $\bm{u}\cdot\bm{v}$, de forma lineal en cada argumento, simétrica y positiva: $\bm{v}\cdot\bm{v}>0$ si $\bm{v}\neq\bm{0}$. Permite definir la longitud, $\lVert\bm{v}\rVert=\sqrt{\bm{v}\cdot\bm{v}}$, y la ortogonalidad, $\bm{u}\cdot\bm{v}=0$. Una base es \emph{ortonormal} si $\bm{e}_i\cdot\bm{e}_j=\delta_{ij}$ \cite[§1.4]{itskov2007}.
+
+El producto interno aporta la identificación que faltaba entre $V$ y $V^*$: a cada vector $\bm{u}$ le asocia el covector $\bm{v}\mapsto\bm{u}\cdot\bm{v}$. Con ella, la base dual puede representarse mediante vectores de $V$, los de la \emph{base recíproca}, definidos por $\bm{e}^i\cdot\bm{e}_j=\delta^i_j$ \cite[§14 y §31]{bowenwang1}. Cuando hay un producto interno se usa aquí el mismo símbolo $\bm{e}^i$ para ambos. Una base ortonormal coincide con su recíproca, y por eso la distinción pasa inadvertida en coordenadas cartesianas \cite[§1.5]{itskov2007}.
+
+\begin{ejemplo}\label{ej:oblicua}
+Sean $\bm{i}$, $\bm{j}$ dos vectores ortonormales del plano, y sea la base oblicua $\bm{e}_1=\bm{i}$, $\bm{e}_2=\bm{i}+\bm{j}$. Su base recíproca es
+\[
+  \bm{e}^1=\bm{i}-\bm{j},\qquad \bm{e}^2=\bm{j},
+\]
+como se comprueba al calcular los cuatro productos $\bm{e}^i\cdot\bm{e}_j$. Cada vector recíproco es perpendicular al vector de la base que tiene el otro índice (figura~\ref{fig:base-dual}). El vector $\bm{v}=2\,\bm{i}+\bm{j}$ admite entonces dos descripciones:
+\[
+  \bm{v}=\bm{e}_1+\bm{e}_2=2\,\bm{e}^1+3\,\bm{e}^2 .
+\]
+Los coeficientes $v^i=\bm{v}\cdot\bm{e}^i$, aquí $(1,1)$, son sus componentes \emph{contravariantes}, y $v_i=\bm{v}\cdot\bm{e}_i$, aquí $(2,3)$, las \emph{covariantes} \cite[§14]{bowenwang1}. El apartado~\ref{sec:cambio-base} explica estos nombres.
+\end{ejemplo}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=1.55, >=latex, line width=1pt]
+    \draw[gray!45, line width=0.4pt] (-0.5,-1.3) grid[step=1] (2.4,1.4);
+    \draw[->, MidnightBlue] (0,0) -- (1,0) node[below] {$\bm{e}_1$};
+    \draw[->, MidnightBlue] (0,0) -- (1,1) node[above] {$\bm{e}_2$};
+    \draw[->, OliveGreen, dashed] (0,0) -- (1,-1) node[below right] {$\bm{e}^1$};
+    \draw[->, OliveGreen, dashed] (0,0) -- (0,1) node[above left] {$\bm{e}^2$};
+    \draw[->, BrickRed] (0,0) -- (2,1) node[right] {$\bm{v}$};
+    \draw[gray, line width=0.5pt] (0.14,0) -- (0.14,0.14) -- (0,0.14);
+    \draw[gray, line width=0.5pt] (0.11,0.11) -- (0.22,0) -- (0.11,-0.11);
+  \end{tikzpicture}
+  \caption{Base oblicua del ejemplo~\ref{ej:oblicua} (línea continua) y su base recíproca (discontinua). Los ángulos rectos marcados muestran que $\bm{e}^2\perp\bm{e}_1$ y $\bm{e}^1\perp\bm{e}_2$.}
+  \label{fig:base-dual}
+\end{figure}
+
+\subsection{El tensor como aplicación lineal y multilineal}\label{sec:multilineal}
+
+\paragraph{Segundo orden: aplicaciones lineales.}
+El caso más sencillo ya apareció en el apartado~\ref{sec:motivacion}. Un tensor de segundo orden puede verse como una aplicación $\bm{A}$ que transforma vectores en vectores y cumple
+\begin{equation}\label{eq:linealidad}
+  \bm{A}(a\,\bm{u}+b\,\bm{v})=a\,\bm{A}\bm{u}+b\,\bm{A}\bm{v}
+\end{equation}
+para todos los vectores $\bm{u}$, $\bm{v}$ y todos los números $a$, $b$ \cite[§1.6]{itskov2007}. Los tensores de conductividad y de esfuerzos son de esta clase, y también las rotaciones.
+
+\paragraph{Caso general: aplicaciones multilineales.}
+Para abarcar objetos con más argumentos, se considera que un tensor devuelve siempre un número. Así se obtiene la definición anunciada en la ecuación~\eqref{eq:multilineal}.
+
+\begin{definicion}\label{def:tensor}
+Un \emph{tensor de tipo $(k,l)$} sobre $V$ es una función
+\[
+  T:\underbrace{V^*\times\cdots\times V^*}_{k}\times\underbrace{V\times\cdots\times V}_{l}\longrightarrow\mathbb{R}
+\]
+lineal en cada argumento cuando los demás se mantienen fijos \cite[§2.3]{wald1984}. Su \emph{orden} es $k+l$.
+\end{definicion}
+
+Por convenio, los tensores de tipo $(0,0)$ son los escalares. Los de tipo $(0,1)$ son, por definición, los covectores, y los de tipo $(1,0)$ son los vectores, gracias a la identificación de $V$ con el dual de $V^*$. Un producto interno es un tensor de tipo $(0,2)$. La longitud $\lVert\bm{v}\rVert$, en cambio, no es un tensor, porque no es lineal: $\lVert-\bm{v}\rVert=\lVert\bm{v}\rVert$.
+
+Las dos descripciones del segundo orden son equivalentes. Dada una aplicación lineal $\bm{A}$, la función
+\begin{equation}\label{eq:equivalencia-11}
+  T(\bm{\alpha},\bm{v})=\bm{\alpha}(\bm{A}\bm{v})
+\end{equation}
+es un tensor de tipo $(1,1)$, y todo tensor de ese tipo se obtiene así de una única $\bm{A}$ \cite[§33]{bowenwang1}. El esfuerzo ilustra el cambio de punto de vista. Como aplicación lineal, convierte la normal $\bm{n}$ en la tracción $\bm{t}$; como función bilineal, toma $\bm{n}$ y una dirección $\bm{l}$, y devuelve la componente de la fuerza por unidad de área en esa dirección \cite[§2.3]{wald1984}.
+
+\paragraph{Por qué bastan unos pocos números.}
+Aunque un tensor está definido sobre infinitos vectores, la multilinealidad permite conocerlo con un número finito de datos.
+
+\begin{proposicion}\label{prop:base}
+Un tensor queda determinado por sus valores sobre los vectores de una base y de su base dual.
+\end{proposicion}
+\begin{proof}
+Se muestra para el tipo $(1,1)$; el caso general es análogo. Si $\bm{\alpha}=\alpha_i\bm{e}^i$ y $\bm{v}=v^j\bm{e}_j$, la linealidad en cada argumento da
+\[
+  T(\bm{\alpha},\bm{v})=\alpha_i\,v^j\,T(\bm{e}^i,\bm{e}_j),
+\]
+que solo depende de los $n^2$ números $T(\bm{e}^i,\bm{e}_j)$.
+\end{proof}
+
+Por eso basta medir la tracción sobre tres planos independientes para conocerla sobre cualquier otro, que es el resultado de Cauchy descrito en el apartado~\ref{sec:cauchy}. En general, un tensor de tipo $(k,l)$ requiere $n^{k+l}$ números, y los tensores de un mismo tipo forman un espacio vectorial de esa dimensión \cite[§2.3]{wald1984}.
+
+\subsection{Producto tensorial, componentes y convenio de suma}\label{sec:producto}
+
+\paragraph{Producto tensorial.}
+El \emph{producto tensorial} construye tensores a partir de otros más sencillos. El de un vector $\bm{u}$ y un covector $\bm{\alpha}$ es la aplicación lineal
+\begin{equation}\label{eq:diada}
+  (\bm{u}\otimes\bm{\alpha})\,\bm{x}=\bm{\alpha}(\bm{x})\,\bm{u},
+\end{equation}
+que envía todos los vectores a la recta de $\bm{u}$ \cite[§33]{bowenwang1}. Si hay producto interno, el covector puede representarse por un vector $\bm{b}$, y entonces $(\bm{a}\otimes\bm{b})\,\bm{x}=(\bm{b}\cdot\bm{x})\,\bm{a}$ \cite[§1.7]{itskov2007}.
+
+En general, si $S$ es de tipo $(k,l)$ y $T$ de tipo $(k',l')$, el tensor $S\otimes T$ es de tipo $(k+k',l+l')$: reparte los argumentos entre los dos factores y multiplica los resultados \cite[§2.3]{wald1984}. La operación es asociativa y distributiva, pero no conmutativa \cite[§33]{bowenwang1}. Por ejemplo, $\bm{e}^1\otimes\bm{e}^2$ aplicado al par $(\bm{e}_1,\bm{e}_2)$ vale 1, mientras que $\bm{e}^2\otimes\bm{e}^1$ vale 0.
+
+\paragraph{Componentes.}
+Los productos de vectores de una base y de su dual permiten escribir cualquier tensor.
+
+\begin{teorema}\label{teo:base-producto}
+Los $n^{k+l}$ productos $\bm{e}_{i_1}\otimes\cdots\otimes\bm{e}_{i_k}\otimes\bm{e}^{j_1}\otimes\cdots\otimes\bm{e}^{j_l}$ forman una base del espacio de tensores de tipo $(k,l)$. En ella,
+\begin{equation}\label{eq:componentes-tensor}
+  T={T^{i_1\cdots i_k}}_{j_1\cdots j_l}\;\bm{e}_{i_1}\otimes\cdots\otimes\bm{e}_{i_k}\otimes\bm{e}^{j_1}\otimes\cdots\otimes\bm{e}^{j_l},
+\end{equation}
+con ${T^{i_1\cdots i_k}}_{j_1\cdots j_l}=T(\bm{e}^{i_1},\dots,\bm{e}^{i_k},\bm{e}_{j_1},\dots,\bm{e}_{j_l})$ \cite[§33]{bowenwang1}.
+\end{teorema}
+\begin{proof}
+De nuevo basta el tipo $(1,1)$. El tensor ${T^i}_j\,\bm{e}_i\otimes\bm{e}^j$, con ${T^i}_j=T(\bm{e}^i,\bm{e}_j)$, toma en el par $(\bm{e}^p,\bm{e}_q)$ el valor ${T^i}_j\,\delta^p_i\,\delta^j_q={T^p}_q$, igual que $T$. Por la proposición~\ref{prop:base}, ambos coinciden, así que los productos generan el espacio. Son independientes porque, si ${c^i}_j\,\bm{e}_i\otimes\bm{e}^j=0$, al evaluar en $(\bm{e}^p,\bm{e}_q)$ se obtiene ${c^p}_q=0$.
+\end{proof}
+
+Para una aplicación lineal, las componentes ${A^i}_j$ forman la matriz usual, con $i$ como fila y $j$ como columna, y $\bm{w}=\bm{A}\bm{v}$ se escribe $w^i={A^i}_j v^j$. El tensor de conductividad del ejemplo~\ref{ej:conductividad} es
+\[
+  \bm{K}=2\,\bm{e}_1\otimes\bm{e}^1+\bm{e}_1\otimes\bm{e}^2+\bm{e}_2\otimes\bm{e}^1+2\,\bm{e}_2\otimes\bm{e}^2 .
+\]
+
+Un tensor que puede escribirse como un único producto de vectores y covectores se llama \emph{simple}. No todos lo son. La matriz de $\bm{u}\otimes\bm{\alpha}$ tiene elementos $u^i\alpha_j$, por lo que sus columnas son proporcionales y su determinante es nulo si $n\geq2$. La matriz de $\bm{K}$ tiene determinante 3, de modo que $\bm{K}$ no es simple. El número mínimo de tensores simples que hay que sumar para obtener un tensor dado es el rango en el sentido del apartado~\ref{sec:dos-sentidos}.
+
+\paragraph{Uso del convenio de suma.}
+El convenio introducido en el apartado~\ref{sec:objetivo} se rige por tres reglas prácticas:
+\begin{itemize}
+  \item Un índice repetido, una vez arriba y otra abajo, se suma. Se llama \emph{mudo}, y puede cambiarse de letra: $\alpha_i v^i=\alpha_j v^j$.
+  \item Un índice que aparece una sola vez en un término es \emph{libre}, y debe figurar en la misma posición en todos los términos de la ecuación. Así, $w^i={A^i}_j v^j$ representa $n$ ecuaciones.
+  \item Ningún índice aparece más de dos veces en un término. Por eso, al combinar expresiones hay que renombrar los mudos: $(\alpha_i v^i)(\beta_j u^j)$, y no $(\alpha_i v^i)(\beta_i u^i)$.
+\end{itemize}
+Estas reglas sirven además de control: una ecuación cuyos índices libres no concuerdan está mal escrita. En bases ortonormales de un espacio euclídeo la posición del índice es indiferente, y es frecuente escribirlos todos abajo.
 
 \subsection{Cambio de base: covarianza y contravarianza}\label{sec:cambio-base}
-\guia{desarrollar}{\cite[§1.8]{itskov2007}; \cite[§14]{bowenwang1}; \cite[ap. I.1 y I.2]{malvern1969}}
-\figprev{Python, con versión interactiva}{los ejes cambian y las componentes también, pero no el vector}
 
-\subsection{Contracción, métrica, subida y bajada de índices}
-\guia{desarrollar}{\cite[§34 y §35]{bowenwang1}; \cite[§3.5 a §3.7]{schutz2009}}
+\paragraph{Vectores y covectores.}
+Sea $\{\bm{e}'_j\}$ una segunda base de $V$. Cada uno de sus vectores es combinación de los antiguos, y viceversa:
+\begin{equation}\label{eq:cambio-base}
+  \bm{e}'_j={P^i}_j\,\bm{e}_i,\qquad \bm{e}_j={Q^i}_j\,\bm{e}'_i,\qquad {P^i}_k\,{Q^k}_j=\delta^i_j .
+\end{equation}
+La última igualdad dice que las matrices $P$ y $Q$ son inversas. El vector $\bm{v}$ es el mismo en las dos bases, $v^j\bm{e}_j=v^j{Q^i}_j\bm{e}'_i$, y de ahí se leen sus nuevas componentes. Las de un covector se obtienen al evaluarlo en la nueva base, $\alpha'_j=\bm{\alpha}(\bm{e}'_j)$. En resumen \cite[ap. I.2]{malvern1969},
+\begin{equation}\label{eq:cambio-componentes}
+  v'^i={Q^i}_j\,v^j,\qquad \alpha'_j={P^i}_j\,\alpha_i .
+\end{equation}
 
-\subsection{Notación absoluta, indicial y de índices abstractos}
-\guia{sintetizar}{\cite[§2.4]{wald1984}; \cite[§2.2 y §2.4]{malvern1969}}
+Esto explica la terminología. Las componentes de un covector cambian con la misma matriz $P$ que los vectores de la base, y se llaman \emph{covariantes}. Las de un vector cambian con la inversa, y se llaman \emph{contravariantes}. Un cambio de unidades lo hace visible. Si los vectores de la base pasan de medir un metro a medir un centímetro, $\bm{e}'_i=\bm{e}_i/100$, las componentes de un desplazamiento se multiplican por 100. Las de un gradiente de temperatura, que es un covector, se dividen entre 100, como corresponde al pasar de grados por metro a grados por centímetro. Su emparejamiento, la diferencia de temperatura a lo largo del desplazamiento, no cambia:
+\[
+  \alpha'_i\,v'^i={P^k}_i\,\alpha_k\,{Q^i}_j\,v^j=\delta^k_j\,\alpha_k\,v^j=\alpha_k\,v^k .
+\]
 
-\subsection{Simetría, antisimetría y álgebra exterior}
-\guia{desarrollar}{\cite[cap. 8]{bowenwang1}}
+\paragraph{Tensores de cualquier tipo.}
+Al evaluar un tensor en los vectores de la nueva base y de su dual, cuya regla es $\bm{e}'^i={Q^i}_j\,\bm{e}^j$, cada índice alto aporta un factor $Q$, y cada índice bajo, un factor $P$:
+\begin{equation}\label{eq:ley-transformacion}
+  {T'^{\,i_1\cdots i_k}}_{j_1\cdots j_l}
+  ={Q^{i_1}}_{p_1}\cdots{Q^{i_k}}_{p_k}\,{P^{q_1}}_{j_1}\cdots{P^{q_l}}_{j_l}\;{T^{p_1\cdots p_k}}_{q_1\cdots q_l} .
+\end{equation}
+Muchos tratados clásicos toman esta ley como definición: un tensor sería una colección de componentes, una por cada base, relacionadas por~\eqref{eq:ley-transformacion}. Las dos definiciones son equivalentes, ya que toda colección con esa propiedad procede de una única aplicación multilineal \cite[§33]{bowenwang1}. La ley que Ricci enunció en 1887, ecuación~\eqref{eq:transformacion-ricci}, es el caso de tipo $(0,p)$ en el que ${P^s}_r=\partial x^s/\partial u^r$.
 
-\subsection{Valores propios, invariantes, descomposición espectral y Cayley-Hamilton}
-\guia{desarrollar}{\cite[cap. 4]{itskov2007}; \cite[cap. 6]{bowenwang1}}
+Para los tensores de segundo orden, la ley se expresa con productos de matrices: $Q[T]P$ para el tipo $(1,1)$ y $P^{\mathsf T}[T]P$ para el tipo $(0,2)$. Ambas coinciden si las dos bases son ortonormales, porque entonces $Q=P^{\mathsf T}$.
 
-\subsection{Tensores de orden superior; el caso de cuarto orden}
-\guia{sintetizar}{\cite[§1.12 y cap. 5]{itskov2007}}
+\begin{ejemplo}\label{ej:cambio}
+Se parte de la base ortonormal $\bm{e}_1=\bm{i}$, $\bm{e}_2=\bm{j}$ y se pasa a la base oblicua del ejemplo~\ref{ej:oblicua}, que ahora se denota $\bm{e}'_1=\bm{i}$, $\bm{e}'_2=\bm{i}+\bm{j}$. Las columnas de $P$ son las componentes de los nuevos vectores en la base antigua:
+\[
+  P=\begin{pmatrix}1&1\\0&1\end{pmatrix},\qquad
+  Q=P^{-1}=\begin{pmatrix}1&-1\\0&1\end{pmatrix}.
+\]
+El vector $\bm{v}=2\,\bm{i}+\bm{j}$ pasa de tener componentes contravariantes $(2,1)$ a tener $(1,1)$. Las covariantes, que en la base ortonormal también eran $(2,1)$, pasan a ser $(2,3)$, como ya se había obtenido (figura~\ref{fig:cambio-base}). Para el tensor de conductividad del ejemplo~\ref{ej:conductividad},
+\[
+  [\bm{K}]'=Q\begin{pmatrix}2&1\\1&2\end{pmatrix}P=\begin{pmatrix}1&0\\1&3\end{pmatrix}.
+\]
+La matriz ya no es simétrica, aunque el tensor sea el mismo: la simetría de la matriz de tipo $(1,1)$ se conserva entre bases ortonormales, pero no en general.
+\end{ejemplo}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.86\textwidth]{cambio_base.pdf}
+  \caption{El vector del ejemplo~\ref{ej:cambio} en las dos bases. Las componentes contravariantes son los lados del paralelogramo discontinuo, medidos en unidades de cada vector de la base. Los ejes y las componentes cambian; el vector, no.}
+  \label{fig:cambio-base}
+\end{figure}
+
+\subsection{Contracción, métrica, subida y bajada de índices}\label{sec:contraccion}
+
+\paragraph{Contracción.}
+La \emph{contracción} empareja un índice alto con uno bajo y suma. Convierte un tensor de tipo $(k,l)$ en otro de tipo $(k-1,l-1)$ \cite[§34]{bowenwang1}. Por ejemplo, de ${T^{ij}}_k$ se obtiene $S^i={T^{ij}}_j$. Aunque se calcula con componentes, el resultado no depende de la base, porque los factores $Q$ y $P$ de los dos índices contraídos se cancelan. En el tipo $(1,1)$,
+\begin{equation}\label{eq:traza}
+  {T'^{\,i}}_i={Q^i}_p\,{P^q}_i\,{T^p}_q=\delta^q_p\,{T^p}_q={T^p}_p ,
+\end{equation}
+que es la traza de la aplicación lineal correspondiente. Otros productos conocidos son un producto tensorial seguido de una contracción: el emparejamiento $\alpha_i v^i$, la acción ${A^i}_j v^j$ y la composición de aplicaciones, ${(AB)^i}_j={A^i}_k{B^k}_j$.
+
+La cancelación exige un índice alto y otro bajo. Sumar dos índices bajos no da, en general, un resultado independiente de la base, como muestra el ejemplo~\ref{ej:metrica}.
+
+\paragraph{Métrica.}
+Una \emph{métrica} es un tensor $g$ de tipo $(0,2)$, simétrico y no degenerado; esto último significa que solo el vector nulo cumple $g(\bm{u},\bm{v})=0$ para todo $\bm{v}$ \cite[§2.3]{wald1984}. Sus componentes y el producto de dos vectores son
+\begin{equation}\label{eq:metrica}
+  g_{ij}=g(\bm{e}_i,\bm{e}_j),\qquad g(\bm{u},\bm{v})=g_{ij}\,u^i v^j .
+\end{equation}
+Todo producto interno es una métrica, pero la definición no exige que $g(\bm{v},\bm{v})$ sea positivo. Las métricas definidas positivas se llaman riemannianas. La del espacio-tiempo, de signatura $(-,+,+,+)$, es lorentziana \cite[§2.3]{wald1984}.
+
+Como $g$ es no degenerada, la matriz $(g_{ij})$ tiene inversa, cuyos elementos se denotan $g^{ij}$:
+\begin{equation}\label{eq:metrica-inversa}
+  g^{ik}g_{kj}=\delta^i_j .
+\end{equation}
+
+\paragraph{Subida y bajada de índices.}
+Una métrica identifica $V$ con $V^*$: al vector $\bm{v}$ le corresponde el covector $g(\bm{v},\,\cdot\,)$ \cite[§3.5]{schutz2009}. En componentes,
+\begin{equation}\label{eq:subir-bajar}
+  v_i=g_{ij}\,v^j,\qquad v^i=g^{ij}\,v_j .
+\end{equation}
+Se dice que la métrica \emph{baja} el índice y que su inversa lo \emph{sube}. Lo mismo se hace con cualquier índice de un tensor \cite[§3.7]{schutz2009}:
+\[
+  T_{ij}=g_{ik}\,{T^k}_j,\qquad T^{ij}=g^{jk}\,{T^i}_k .
+\]
+Se conserva la letra porque se trata del mismo objeto visto de otra manera, pero los tipos son distintos y solo la métrica permite pasar de uno a otro. Hay que respetar también el orden de los índices, ya que ${T^i}_j$ y ${T_j}^i$ difieren en general \cite[ap. I.2]{malvern1969}. El producto de dos vectores admite así varias formas equivalentes:
+\[
+  g(\bm{u},\bm{v})=g_{ij}\,u^i v^j=u_i\,v^i=u^i\,v_i=g^{ij}\,u_i\,v_j .
+\]
+
+\begin{ejemplo}\label{ej:metrica}
+En la base oblicua del ejemplo~\ref{ej:cambio}, la métrica euclídea y su inversa son
+\[
+  (g'_{ij})=\begin{pmatrix}1&1\\1&2\end{pmatrix},\qquad
+  (g'^{ij})=\begin{pmatrix}2&-1\\-1&1\end{pmatrix}.
+\]
+Al bajar el índice de $v'^i=(1,1)$ se obtiene $v'_i=(2,3)$, en acuerdo con los ejemplos anteriores, y $v'_i v'^i=2+3=5$ es el cuadrado de la longitud de $\bm{v}=2\,\bm{i}+\bm{j}$.
+
+Al bajar el primer índice de $\bm{K}$ resulta
+\[
+  (K'_{ij})=\begin{pmatrix}1&1\\1&2\end{pmatrix}\begin{pmatrix}1&0\\1&3\end{pmatrix}=\begin{pmatrix}2&3\\3&6\end{pmatrix},
+\]
+que vuelve a ser simétrica. La contracción ${K'^i}_i=1+3=4$ coincide con la de la base original, $2+2=4$. En cambio, la suma de los elementos diagonales de $K'_{ij}$ es $2+6=8$: no es una contracción y no tiene significado propio.
+\end{ejemplo}
+
+En una base ortonormal de un espacio euclídeo, $g_{ij}=\delta_{ij}$, y subir o bajar un índice no altera los números. Por eso el apartado~\ref{sec:motivacion} pudo prescindir de la distinción. En el espacio-tiempo deja de ser posible, incluso en coordenadas inerciales: si un vector tiene componentes $(a,b,c,d)$, las de su covector asociado son $(-a,b,c,d)$ \cite[§3.5]{schutz2009}. Con bases oblicuas o coordenadas curvilíneas, objeto de la sección~\ref{sec:analisis}, tampoco puede ignorarse.
+
+\subsection{Notación absoluta, indicial y de índices abstractos}\label{sec:notaciones}
+
+Una misma relación tensorial puede escribirse de tres maneras, que la tabla~\ref{tab:notaciones} compara.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Tres notaciones para las mismas operaciones. Elaboración propia.}
+  \label{tab:notaciones}
+  \small
+  \begin{tabular}{llll}
+    \toprule
+    Operación & Absoluta & Indicial & Índices abstractos \\
+    \midrule
+    Acción sobre un vector & $\bm{t}=\bm{\sigma}\,\bm{n}$ & $t^i={\sigma^i}_j\,n^j$ & $t^a={\sigma^a}_b\,n^b$ \\
+    Composición & $\bm{C}=\bm{A}\bm{B}$ & ${C^i}_j={A^i}_k\,{B^k}_j$ & ${C^a}_b={A^a}_c\,{B^c}_b$ \\
+    Producto tensorial & $\bm{u}\otimes\bm{\alpha}$ & $u^i\alpha_j$ & $u^a\alpha_b$ \\
+    Traza & $\operatorname{tr}\bm{A}$ & ${A^i}_i$ & ${A^a}_a$ \\
+    \midrule
+    Qué representan los símbolos & el tensor & sus componentes & el tensor \\
+    Requiere una base & no & sí & no \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+La \textbf{notación absoluta} designa cada tensor con un solo símbolo. Es breve y deja claro que la relación no depende de las coordenadas, pero se vuelve incómoda con tensores de orden alto, porque no indica qué argumentos se contraen.
+
+La \textbf{notación indicial} trabaja con componentes. Abrevia fórmulas largas \cite[§2.2]{malvern1969}, permite calcular y muestra con precisión cada contracción. Su inconveniente es más sutil. Algunas ecuaciones entre componentes valen en cualquier base y otras solo en una elegida a propósito, y la escritura no las distingue \cite[§2.4]{wald1984}. Por ejemplo, ${w^i}={A^i}_jv^j$ es cierta en todas las bases, mientras que ${K^1}_2=0$ es cierta para el tensor de conductividad en la base girada del ejemplo~\ref{ej:conductividad}, pero no en la original.
+
+La \textbf{notación de índices abstractos} combina las ventajas de ambas. Conserva la escritura indicial, pero las letras no toman valores numéricos: solo señalan los argumentos del tensor. Así, ${T^{ab}}_c$ designa al propio tensor de tipo $(2,1)$, y repetir una letra indica una contracción. Como no se ha introducido ninguna base, toda ecuación escrita de este modo es una relación entre tensores. Wald reserva las letras latinas para los índices abstractos y las griegas para las componentes \cite[§2.4]{wald1984}.
+
+En este artículo se usan las dos primeras notaciones, y los índices representan componentes salvo que se indique otra cosa. En la práctica, una ecuación indicial equilibrada y deducida sin suponer una base particular puede leerse también como una ecuación abstracta.
+
+\subsection{Simetría, antisimetría y álgebra exterior}\label{sec:simetria}
+
+\paragraph{Parte simétrica y parte antisimétrica.}
+Un tensor $T$ de tipo $(0,2)$ es \emph{simétrico} si $T(\bm{u},\bm{v})=T(\bm{v},\bm{u})$, es decir, $T_{ij}=T_{ji}$, y \emph{antisimétrico} si $T(\bm{u},\bm{v})=-T(\bm{v},\bm{u})$, es decir, $T_{ij}=-T_{ji}$. Todo tensor de ese tipo se descompone de manera única en una parte de cada clase \cite[§3.4]{schutz2009}:
+\begin{equation}\label{eq:sim-antisim}
+  T_{ij}=T_{(ij)}+T_{[ij]},\qquad
+  T_{(ij)}=\tfrac12(T_{ij}+T_{ji}),\qquad
+  T_{[ij]}=\tfrac12(T_{ij}-T_{ji}).
+\end{equation}
+Por ejemplo,
+\[
+  \begin{pmatrix}1&3\\1&2\end{pmatrix}=\begin{pmatrix}1&2\\2&2\end{pmatrix}+\begin{pmatrix}0&1\\-1&0\end{pmatrix}.
+\]
+Las dos propiedades se conservan al cambiar de base, porque ambos índices se transforman con la misma matriz. Por esa razón solo tiene sentido, sin una métrica, comparar índices del mismo nivel, como ya mostró el ejemplo~\ref{ej:cambio}.
+
+Un tensor simétrico tiene $n(n+1)/2$ componentes independientes, y uno antisimétrico, $n(n-1)/2$. En dimensión 3 son 6 y 3. Además, la contracción completa de uno simétrico con uno antisimétrico siempre se anula:
+\[
+  S^{ij}A_{ij}=S^{ji}A_{ij}=-S^{ji}A_{ji}=-S^{ij}A_{ij}\quad\Longrightarrow\quad S^{ij}A_{ij}=0 .
+\]
+En el primer paso se usa la simetría de $S$, en el segundo la antisimetría de $A$ y en el tercero se renombran los índices mudos.
+
+\paragraph{Formas y producto exterior.}
+Un tensor de tipo $(0,p)$ es \emph{totalmente antisimétrico} si cambia de signo al intercambiar dos argumentos cualesquiera. Se llama entonces \emph{$p$-forma}. Una $p$-forma se anula cuando sus argumentos son linealmente dependientes, y en particular si dos coinciden. En consecuencia, no hay $p$-formas distintas de cero con $p>n$ \cite[§36]{bowenwang1}.
+
+El producto tensorial de dos formas no suele ser una forma, pero puede antisimetrizarse. Para dos covectores, el \emph{producto exterior} es
+\begin{equation}\label{eq:exterior}
+  \bm{\alpha}\wedge\bm{\beta}=\bm{\alpha}\otimes\bm{\beta}-\bm{\beta}\otimes\bm{\alpha},\qquad
+  (\bm{\alpha}\wedge\bm{\beta})_{ij}=\alpha_i\beta_j-\alpha_j\beta_i .
+\end{equation}
+Para una $p$-forma $\alpha$ y una $q$-forma $\beta$ se define \cite[§38]{bowenwang1}
+\begin{equation}\label{eq:exterior-general}
+  (\alpha\wedge\beta)_{i_1\cdots i_{p+q}}=\frac{(p+q)!}{p!\,q!}\;\alpha_{[i_1\cdots i_p}\,\beta_{i_{p+1}\cdots i_{p+q}]} ,
+\end{equation}
+donde los corchetes indican el promedio, con signo, sobre todas las permutaciones de los índices. El producto es asociativo y cumple $\beta\wedge\alpha=(-1)^{pq}\,\alpha\wedge\beta$. De ahí que $\bm{\alpha}\wedge\bm{\alpha}=0$ para todo covector.
+
+Los productos $\bm{e}^{i_1}\wedge\cdots\wedge\bm{e}^{i_p}$ con $i_1<\cdots<i_p$ forman una base de las $p$-formas, cuyo espacio tiene dimensión $\binom{n}{p}$ \cite[§39]{bowenwang1}. En dimensión 3, las dimensiones para $p=0,1,2,3$ son $1,3,3,1$.
+
+\paragraph{Significado geométrico.}
+En el plano, con una base ortonormal,
+\[
+  (\bm{e}^1\wedge\bm{e}^2)(\bm{u},\bm{v})=u^1v^2-u^2v^1=\det\begin{pmatrix}u^1&v^1\\u^2&v^2\end{pmatrix},
+\]
+que es el área con signo del paralelogramo de lados $\bm{u}$ y $\bm{v}$. Intercambiar los lados invierte el signo, y dos lados paralelos encierran un área nula. En general, una $p$-forma asigna un número a cada elemento orientado de dimensión $p$. Esto las convierte en los objetos naturales para integrar, y con ese fin reaparecen en la sección~\ref{sec:analisis}.
+
+La igualdad de dimensiones $\binom{3}{1}=\binom{3}{2}$ explica además el producto vectorial. En un espacio euclídeo orientado de dimensión 3, la \emph{dualidad} hace corresponder a cada 2-forma un vector \cite[§41]{bowenwang1}. En una base ortonormal a derechas, las componentes independientes de $\bm{u}\wedge\bm{v}$ son las de
+\begin{equation}\label{eq:vectorial}
+  (\bm{u}\times\bm{v})_i=\varepsilon_{ijk}\,u^j v^k ,
+\end{equation}
+donde $\varepsilon_{ijk}$ vale $1$ o $-1$ según sea $ijk$ una permutación par o impar de $123$, y $0$ si se repite algún índice. Por eso el producto vectorial es propio de tres dimensiones, mientras que el exterior existe en cualquiera. Un ejemplo físico en dimensión 4 es el tensor del campo electromagnético, una 2-forma cuyas $\binom{4}{2}=6$ componentes independientes reúnen las tres del campo eléctrico y las tres del magnético \cite[§1.6]{carroll2014}.
+
+\subsection{Valores propios, invariantes, descomposición espectral y Cayley-Hamilton}\label{sec:espectral}
+
+Este apartado trata de los tensores de segundo orden vistos como aplicaciones lineales, es decir, de tipo $(1,1)$.
+
+\paragraph{Valores propios.}
+Un número $\lambda$ es \emph{valor propio} de $\bm{A}$ si existe un vector $\bm{v}\neq\bm{0}$, llamado \emph{vector propio}, tal que
+\begin{equation}\label{eq:valor-propio}
+  \bm{A}\bm{v}=\lambda\,\bm{v}.
+\end{equation}
+En la dirección de $\bm{v}$, el tensor se limita a multiplicar por un número. La ecuación no menciona ninguna base, así que los valores propios no dependen de ella. Se calculan como raíces del \emph{polinomio característico}
+\begin{equation}\label{eq:caracteristico}
+  p_{\bm{A}}(\lambda)=\det(\lambda\,\bm{I}-\bm{A}),
+\end{equation}
+que es de grado $n$ y cuyas raíces pueden ser complejas \cite[§4.2]{itskov2007}.
+
+\paragraph{Invariantes principales.}
+Los coeficientes de ese polinomio tampoco dependen de la base y se llaman \emph{invariantes principales}. En dimensión 3 \cite[§4.3]{itskov2007},
+\begin{equation}\label{eq:invariantes}
+\begin{gathered}
+  p_{\bm{A}}(\lambda)=\lambda^3-\mathrm{I}_{\bm{A}}\,\lambda^2+\mathrm{II}_{\bm{A}}\,\lambda-\mathrm{III}_{\bm{A}},\\
+  \mathrm{I}_{\bm{A}}=\operatorname{tr}\bm{A},\qquad
+  \mathrm{II}_{\bm{A}}=\tfrac12\bigl[(\operatorname{tr}\bm{A})^2-\operatorname{tr}\bm{A}^2\bigr],\qquad
+  \mathrm{III}_{\bm{A}}=\det\bm{A}.
+\end{gathered}
+\end{equation}
+En función de los valores propios son $\lambda_1+\lambda_2+\lambda_3$, $\lambda_1\lambda_2+\lambda_2\lambda_3+\lambda_3\lambda_1$ y $\lambda_1\lambda_2\lambda_3$. Su interés práctico es claro: una propiedad física que dependa de un tensor, pero no de la orientación de los ejes, puede expresarse mediante ellos. Es la idea que Ricci aplicó a las formas cuadráticas (apartado~\ref{sec:ricci}).
+
+\paragraph{Descomposición espectral.}
+Si $\bm{A}$ tiene $n$ vectores propios linealmente independientes $\bm{a}_i$, basta tomarlos como base para que su matriz sea diagonal. Con la base dual $\{\bm{a}^i\}$ se escribe \cite[§4.4]{itskov2007}
+\begin{equation}\label{eq:espectral}
+  \bm{A}=\sum_{i=1}^{n}\lambda_i\,\bm{a}_i\otimes\bm{a}^i .
+\end{equation}
+No todo tensor lo admite. La matriz $\bigl(\begin{smallmatrix}1&\gamma\\0&1\end{smallmatrix}\bigr)$ con $\gamma\neq0$, que describe una cizalladura simple en el plano, tiene el valor propio doble 1, pero una sola dirección propia. El caso más favorable es el simétrico.
+
+\begin{teorema}\label{teo:espectral}
+En un espacio euclídeo, sea $\bm{M}$ un tensor simétrico, es decir, tal que $\bm{u}\cdot\bm{M}\bm{v}=\bm{M}\bm{u}\cdot\bm{v}$. Entonces sus valores propios son reales y existe una base ortonormal de vectores propios, en la que
+\[
+  \bm{M}=\sum_{i=1}^{n}\lambda_i\,\bm{e}_i\otimes\bm{e}_i .
+\]
+\end{teorema}
+
+La demostración completa puede verse en Itskov \cite[§4.5]{itskov2007}. La ortogonalidad es inmediata cuando los valores propios son distintos: si $\bm{M}\bm{u}=\lambda\bm{u}$ y $\bm{M}\bm{v}=\mu\bm{v}$, entonces
+\[
+  \lambda\,\bm{u}\cdot\bm{v}=\bm{M}\bm{u}\cdot\bm{v}=\bm{u}\cdot\bm{M}\bm{v}=\mu\,\bm{u}\cdot\bm{v},
+\]
+y como $\lambda\neq\mu$, debe ser $\bm{u}\cdot\bm{v}=0$. El teorema justifica la existencia de ejes principales para el esfuerzo, la inercia o la conductividad. Requiere un producto interno definido positivo, por lo que no se extiende sin más a la métrica del espacio-tiempo.
+
+\paragraph{Potencias y proyecciones.}
+Si se agrupan los términos de~\eqref{eq:espectral} que comparten valor propio, se obtiene $\bm{A}=\sum_i\lambda_i\bm{P}_i$, donde los $\bm{P}_i$ son proyecciones que cumplen $\bm{P}_i\bm{P}_j=\bm{0}$ si $i\neq j$, $\bm{P}_i^2=\bm{P}_i$ y $\sum_i\bm{P}_i=\bm{I}$. Por ello, $\bm{A}^m=\sum_i\lambda_i^m\bm{P}_i$, y lo mismo vale para polinomios y para la exponencial \cite[§4.4]{itskov2007}.
+
+\begin{teorema}[Cayley-Hamilton]\label{teo:cayley}
+Todo tensor de segundo orden anula su propio polinomio característico: $p_{\bm{A}}(\bm{A})=\bm{0}$.
+\end{teorema}
+
+Si $\bm{A}$ es diagonalizable, el resultado es inmediato, porque $p_{\bm{A}}(\bm{A})=\sum_i p_{\bm{A}}(\lambda_i)\,\bm{P}_i$ y cada $p_{\bm{A}}(\lambda_i)$ es cero. El teorema vale también en el caso general \cite[§4.7]{itskov2007}. Permite expresar $\bm{A}^n$ y las potencias superiores mediante las $n-1$ primeras y la identidad. En dimensión 3, si $\det\bm{A}\neq0$, da además una fórmula para la inversa:
+\begin{equation}\label{eq:inversa-ch}
+  \bm{A}^{-1}=\frac{1}{\mathrm{III}_{\bm{A}}}\bigl(\bm{A}^2-\mathrm{I}_{\bm{A}}\,\bm{A}+\mathrm{II}_{\bm{A}}\,\bm{I}\bigr).
+\end{equation}
+
+\begin{ejemplo}\label{ej:espectral}
+El tensor de conductividad del ejemplo~\ref{ej:conductividad} tiene traza 4 y determinante 3, de modo que
+\[
+  p_{\bm{K}}(\lambda)=\lambda^2-4\lambda+3=(\lambda-3)(\lambda-1).
+\]
+Los valores propios 3 y 1 son las conductividades que aparecieron al girar los ejes $45^\circ$: aquella base era la de los vectores propios. La matriz no simétrica $[\bm{K}]'$ del ejemplo~\ref{ej:cambio} tiene la misma traza, el mismo determinante y, por tanto, los mismos valores propios. Las proyecciones son
+\[
+  \bm{P}_1=\tfrac12(\bm{K}-\bm{I})=\frac12\begin{pmatrix}1&1\\1&1\end{pmatrix},\qquad
+  \bm{P}_2=\tfrac12(3\bm{I}-\bm{K})=\frac12\begin{pmatrix}1&-1\\-1&1\end{pmatrix},
+\]
+y $\bm{K}=3\bm{P}_1+\bm{P}_2$. El teorema de Cayley-Hamilton da $\bm{K}^2-4\bm{K}+3\bm{I}=\bm{0}$, de donde se obtiene la resistividad térmica sin resolver ningún sistema:
+\[
+  \bm{K}^{-1}=\tfrac13(4\bm{I}-\bm{K})=\frac13\begin{pmatrix}2&-1\\-1&2\end{pmatrix}.
+\]
+\end{ejemplo}
+
+\subsection{Tensores de orden superior; el caso de cuarto orden}\label{sec:orden-superior}
+
+Los tensores de orden superior admiten la misma lectura que los de segundo. Uno de tercer orden puede verse como una aplicación lineal que convierte vectores en tensores de segundo orden \cite[§1.12]{itskov2007}, y uno de cuarto orden, como una aplicación lineal entre tensores de segundo orden \cite[§5.1]{itskov2007}. Este último caso es el más frecuente en mecánica. En un material elástico lineal, el esfuerzo depende linealmente de la deformación:
+\begin{equation}\label{eq:elasticidad}
+  \bm{\sigma}=\mathsf{C}:\bm{E},\qquad \sigma^{ij}=C^{ijkl}\,E_{kl},
+\end{equation}
+donde los dos puntos indican una doble contracción y $\mathsf{C}$ es el \emph{tensor de elasticidad}.\footnote{El orden de los índices varía según los autores. Itskov, por ejemplo, contrae los dos centrales \cite[§5.2]{itskov2007}.}
+
+\paragraph{El papel de las simetrías.}
+El número de componentes crece deprisa con el orden: en dimensión 3, un tensor de cuarto orden tiene $3^4=81$. Las simetrías lo reducen. Como $\bm{\sigma}$ y $\bm{E}$ son simétricos, pueden imponerse las \emph{simetrías menores}, $C^{ijkl}=C^{jikl}=C^{ijlk}$, que dejan $6\times6=36$. Si se cumple también la \emph{simetría mayor}, $C^{ijkl}=C^{klij}$, la matriz $6\times6$ es simétrica y quedan $\tfrac12\cdot6\cdot7=21$ \cite[§5.4]{itskov2007}.
+
+Si el material es isótropo, es decir, si responde igual en todas las direcciones, bastan dos constantes. En una base ortonormal,
+\begin{equation}\label{eq:hooke}
+  C_{ijkl}=\lambda\,\delta_{ij}\delta_{kl}+G\,(\delta_{ik}\delta_{jl}+\delta_{il}\delta_{jk}),
+  \qquad
+  \bm{\sigma}=2G\,\bm{E}+\lambda\,(\operatorname{tr}\bm{E})\,\bm{I},
+\end{equation}
+donde $\lambda$ y $G$ son las constantes de Lamé \cite[§5.5]{itskov2007}; esta $\lambda$ no es un valor propio. Es la ley con dos constantes que Cauchy presentó en 1823 (apartado~\ref{sec:cauchy}).
+
+\paragraph{Parte esférica y parte desviadora.}
+La ley anterior se aclara al separar el cambio de volumen del cambio de forma. Todo tensor de segundo orden se descompone en \cite[§1.11]{itskov2007}
+\begin{equation}\label{eq:esf-desv}
+  \bm{E}=\operatorname{sph}\bm{E}+\operatorname{dev}\bm{E},\qquad
+  \operatorname{sph}\bm{E}=\tfrac1n(\operatorname{tr}\bm{E})\,\bm{I},\qquad
+  \operatorname{tr}(\operatorname{dev}\bm{E})=0 .
+\end{equation}
+Al sustituir en~\eqref{eq:hooke} con $n=3$ se obtiene
+\[
+  \bm{\sigma}=(3\lambda+2G)\operatorname{sph}\bm{E}+2G\operatorname{dev}\bm{E}.
+\]
+El tensor de elasticidad actúa sobre cada parte multiplicándola por un número. Es, por tanto, una descomposición espectral en la que los «vectores» propios son tensores: el valor $3\lambda+2G$ corresponde a la dilatación, de dimensión 1, y $2G$, a los tensores simétricos sin traza, de dimensión 5. La teoría del apartado anterior se extiende así al cuarto orden. El tensor de curvatura de Riemann, que también es de cuarto orden, tiene otras simetrías y se estudia en el apartado~\ref{sec:riemann}.
 
 \subsection{El tensor como arreglo: fibras, matricización, producto de modo n y rango}\label{sec:arreglo}
-\guia{desarrollar}{\cite[§2 y §3.1]{kolda2009}; \cite[secs. II y III]{sidiropoulos2017}}
-\figprev{TikZ}{fibras y matricización}
+
+Este apartado adopta el segundo sentido de «tensor», el de arreglo $\mathcal{X}\in\mathbb{R}^{I_1\times\cdots\times I_N}$. Cada índice se llama aquí \emph{modo}. A diferencia de lo anterior, los modos pueden tener tamaños distintos, y la posición de los índices no tiene significado, por lo que se escriben todos abajo y las sumas se indican de forma explícita.
+
+\paragraph{Fibras, cortes y matricización.}
+Una \emph{fibra} se obtiene al fijar todos los índices menos uno, y generaliza las filas y columnas de una matriz. Un \emph{corte} resulta de fijar todos menos dos. La \emph{matricización} en el modo $n$, denotada $\bm{X}_{(n)}$, coloca las fibras de ese modo como columnas de una matriz. El orden de las columnas es convencional, siempre que se mantenga en todos los cálculos \cite[§2 y §2.4]{kolda2009}. La figura~\ref{fig:fibras} muestra las tres matricizaciones de un arreglo de $2\times2\times2$.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[font=\small]
+    \foreach \modo/\xs in {1/0, 2/5.1, 3/10.2}{
+      \begin{scope}[xshift=\xs cm]
+        % aristas del cubo
+        \foreach \i in {0,1}{\foreach \j in {0,1}{
+          \draw[gray!45] (1.5*\j,-1.5*\i) -- ++(0.75,0.65);
+          \draw[gray!45] (1.5*\j+0.75*\i,-0+0.65*\i) -- ++(0,-1.5);
+          \draw[gray!45] (0.75*\j,-1.5*\i+0.65*\j) -- ++(1.5,0);}}
+        % cuatro fibras, en el orden de las columnas de la matriz
+        \ifnum\modo=1
+          \foreach \c/\j/\k in {BrickRed/0/0, MidnightBlue/1/0, OliveGreen/0/1, Orange/1/1}
+            \draw[\c, line width=2pt] (1.5*\j+0.75*\k,0.65*\k) -- ++(0,-1.5);
+        \fi
+        \ifnum\modo=2
+          \foreach \c/\i/\k in {BrickRed/0/0, MidnightBlue/1/0, OliveGreen/0/1, Orange/1/1}
+            \draw[\c, line width=2pt] (0.75*\k,-1.5*\i+0.65*\k) -- ++(1.5,0);
+        \fi
+        \ifnum\modo=3
+          \foreach \c/\i/\j in {BrickRed/0/0, MidnightBlue/1/0, OliveGreen/0/1, Orange/1/1}
+            \draw[\c, line width=2pt] (1.5*\j,-1.5*\i) -- ++(0.75,0.65);
+        \fi
+        % elementos
+        \foreach \i/\j/\k/\v in {0/0/1/5, 1/0/1/6, 0/1/1/7, 1/1/1/8, 0/0/0/1, 1/0/0/2, 0/1/0/3, 1/1/0/4}
+          \node[circle, draw=gray, fill=white, inner sep=1.3pt] at (1.5*\j+0.75*\k,-1.5*\i+0.65*\k) {\v};
+        \node at (1.1,1.3) {Modo \modo};
+      \end{scope}}
+    \node at (1.1,-2.6) {$\bm{X}_{(1)}=\begin{pmatrix}\textcolor{BrickRed}{1}&\textcolor{MidnightBlue}{3}&\textcolor{OliveGreen}{5}&\textcolor{Orange}{7}\\\textcolor{BrickRed}{2}&\textcolor{MidnightBlue}{4}&\textcolor{OliveGreen}{6}&\textcolor{Orange}{8}\end{pmatrix}$};
+    \node at (6.2,-2.6) {$\bm{X}_{(2)}=\begin{pmatrix}\textcolor{BrickRed}{1}&\textcolor{MidnightBlue}{2}&\textcolor{OliveGreen}{5}&\textcolor{Orange}{6}\\\textcolor{BrickRed}{3}&\textcolor{MidnightBlue}{4}&\textcolor{OliveGreen}{7}&\textcolor{Orange}{8}\end{pmatrix}$};
+    \node at (11.3,-2.6) {$\bm{X}_{(3)}=\begin{pmatrix}\textcolor{BrickRed}{1}&\textcolor{MidnightBlue}{2}&\textcolor{OliveGreen}{3}&\textcolor{Orange}{4}\\\textcolor{BrickRed}{5}&\textcolor{MidnightBlue}{6}&\textcolor{OliveGreen}{7}&\textcolor{Orange}{8}\end{pmatrix}$};
+  \end{tikzpicture}
+  \caption{Fibras y matricización de un arreglo $x_{ijk}$ de $2\times2\times2$. El índice $i$ crece hacia abajo, $j$ hacia la derecha y $k$ hacia el fondo. Cada fibra del cubo es la columna del mismo color en la matriz.}
+  \label{fig:fibras}
+\end{figure}
+
+\paragraph{Producto de modo $n$.}
+El producto de $\mathcal{X}$ por una matriz $\bm{U}$ de tamaño $J\times I_n$ multiplica por $\bm{U}$ cada fibra del modo $n$ \cite[§2.5]{kolda2009}:
+\begin{equation}\label{eq:modo-n}
+  (\mathcal{X}\times_n\bm{U})_{i_1\cdots i_{n-1}\,j\,i_{n+1}\cdots i_N}=\sum_{i_n=1}^{I_n}x_{i_1\cdots i_N}\,u_{j\,i_n},
+  \qquad
+  \mathcal{Y}=\mathcal{X}\times_n\bm{U}\iff\bm{Y}_{(n)}=\bm{U}\,\bm{X}_{(n)} .
+\end{equation}
+En el arreglo de la figura~\ref{fig:fibras}, multiplicar en el modo 1 por la fila $(1\;\;1)$ suma los elementos de cada fibra vertical, y da $3,7,11,15$. Los productos en modos distintos pueden hacerse en cualquier orden.
+
+Esta operación enlaza los dos sentidos de «tensor». Si el arreglo contiene las componentes de un tensor multilineal, el cambio de base~\eqref{eq:ley-transformacion} consiste en un producto por modo: con $Q$ en los índices altos y con $P^{\mathsf T}$ en los bajos. Para el tipo $(1,1)$,
+\begin{equation}\label{eq:puente}
+  [T]'=[T]\times_1 Q\times_2 P^{\mathsf T}=Q\,[T]\,P .
+\end{equation}
+La diferencia está en lo que se admite. Un cambio de base usa matrices invertibles, ligadas entre sí porque todas proceden de la misma $P$. En un arreglo de datos, cada modo puede multiplicarse por una matriz distinta e incluso rectangular.
+
+\paragraph{Rango.}
+Un arreglo es \emph{de rango uno} si es producto exterior de $N$ vectores. Este producto se denota $\circ$ y es el análogo del producto tensorial para arreglos:
+\[
+  \mathcal{X}=\bm{a}^{(1)}\circ\cdots\circ\bm{a}^{(N)},\qquad x_{i_1\cdots i_N}=a^{(1)}_{i_1}\cdots a^{(N)}_{i_N}.
+\]
+Es la misma condición que definía los tensores simples en el apartado~\ref{sec:producto}. No debe confundirse con el producto exterior $\wedge$ de las formas, que comparte nombre en español, pero antisimetriza.
+
+\begin{definicion}\label{def:rango}
+El \emph{rango} de $\mathcal{X}$ es el menor número $R$ de arreglos de rango uno cuya suma es $\mathcal{X}$ \cite[§3.1]{kolda2009}. Para tercer orden,
+\begin{equation}\label{eq:cp-exacta}
+  \mathcal{X}=\sum_{r=1}^{R}\bm{a}_r\circ\bm{b}_r\circ\bm{c}_r .
+\end{equation}
+\end{definicion}
+
+Para matrices, esta definición coincide con el rango habitual. A partir del tercer orden aparecen diferencias importantes:
+\begin{itemize}
+  \item \textbf{Puede superar todas las dimensiones.} El arreglo de $2\times2\times2$ con cortes frontales
+  \[
+    \bm{X}_1=\begin{pmatrix}1&0\\0&1\end{pmatrix},\qquad \bm{X}_2=\begin{pmatrix}0&1\\-1&0\end{pmatrix}
+  \]
+  tiene rango 3 sobre los números reales \cite[§3.1]{kolda2009}. Para tamaño $I\times J\times K$, el rango nunca excede el menor de los productos $IJ$, $JK$ e $IK$ \cite[sec. III]{sidiropoulos2017}.
+  \item \textbf{Depende del cuerpo de escalares.} Ese mismo arreglo tiene rango 2 sobre los complejos \cite[§3.1]{kolda2009}.
+  \item \textbf{Es difícil de calcular.} Determinarlo es un problema NP-difícil \cite[sec. I]{sidiropoulos2017}.
+  \item \textbf{La mejor aproximación de rango menor puede no existir}, al contrario de lo que ocurre con las matrices. A cambio, la descomposición en términos de rango uno es esencialmente única en condiciones poco restrictivas \cite[sec. I]{sidiropoulos2017}.
+\end{itemize}
+
+Existe una segunda noción, más fácil de calcular. El \emph{rango en el modo $n$} es el rango ordinario de la matriz $\bm{X}_{(n)}$. Con $R_1,R_2,R_3$ para los tres modos y $R$ para el rango, se cumple \cite[sec. III]{sidiropoulos2017}
+\begin{equation}\label{eq:cotas-rango}
+  \max(R_1,R_2,R_3)\;\leq\;R\;\leq\;\min(R_1R_2,\;R_2R_3,\;R_1R_3).
+\end{equation}
+El rango da lugar a la descomposición CP, y los rangos por modo, a la de Tucker, que se tratan en el anexo~\ref{an:descomposiciones}.
+
+Por último, el rango no cambia al multiplicar cada modo por una matriz invertible, porque esa operación transforma cada término de rango uno en otro de rango uno, y puede deshacerse. En particular, es invariante bajo cambios de base. El rango es, por tanto, una propiedad con sentido tanto para el objeto multilineal como para el arreglo, y uno de los puentes que retoma la sección~\ref{sec:discusion}.
 
 % ============================================================
 \section{Análisis tensorial y geometría}\label{sec:analisis}
 
-\subsection{Campos tensoriales y coordenadas curvilíneas}
-\guia{desarrollar}{\cite[§2.1 a §2.3]{itskov2007}; \cite[§43 a §45]{bowenwang2}}
+El álgebra de la sección anterior se desarrolla en un solo espacio vectorial. En las aplicaciones, los tensores cambian de un punto a otro, y se necesita derivarlos y compararlos en puntos distintos. Los cuatro primeros apartados de esta sección lo hacen en el espacio euclídeo con coordenadas cualesquiera; los últimos extienden las ideas a superficies y variedades.
 
-\subsection{Componentes físicas y bases no coordenadas}
-\guia{sintetizar}{\cite[§46]{bowenwang2}; \cite[ap. I.5 y II]{malvern1969}; \cite[§5.5]{schutz2009}; \cite[ap. J]{carroll2014}}
+\subsection{Campos tensoriales y coordenadas curvilíneas}\label{sec:curvilineas}
 
-\subsection{Símbolos de Christoffel y derivada covariante}
-\guia{desarrollar}{\cite[§2.4 y §2.5]{itskov2007}; \cite[§47 y §48]{bowenwang2}; \cite[§5.3 y §5.4]{schutz2009}}
+Un \emph{campo tensorial} asigna a cada punto de una región un tensor del mismo tipo. La temperatura es un campo escalar, la velocidad de un fluido, un campo vectorial, y el esfuerzo en un sólido, un campo de tensores de segundo orden. Se supone que los campos pueden derivarse tantas veces como haga falta.
 
-\subsection{Gradiente, divergencia, rotacional y laplaciano}
-\guia{desarrollar}{\cite[§2.6]{itskov2007}; \cite[ap. I.6 y II.2]{malvern1969}}
+\paragraph{Coordenadas y base natural.}
+Un sistema de coordenadas describe cada punto de una región del espacio, de vector de posición $\bm{r}$, mediante $n$ números $x^1,\dots,x^n$. Si se varía solo $x^i$, el punto recorre una \emph{línea coordenada}. Los vectores tangentes a esas líneas,
+\begin{equation}\label{eq:base-natural}
+  \bm{e}_i=\frac{\partial\bm{r}}{\partial x^i},
+\end{equation}
+forman una base en cada punto \cite[§2.2]{itskov2007}, llamada \emph{base natural} o \emph{coordenada}. Su base dual está formada por los gradientes de las coordenadas, $\bm{e}^i=\nabla x^i$: los primeros son tangentes a las líneas coordenadas, y los segundos, normales a las superficies $x^i=\text{constante}$ \cite[§44]{bowenwang2}.
 
-\subsection{Derivada de Lie}
-\guia{sintetizar}{\cite[§49]{bowenwang2}; \cite[ap. B]{carroll2014}; \cite[ap. C]{wald1984}}
+La diferencia esencial con la sección~\ref{sec:algebra} es que ahora la base depende del punto. La métrica también, y de ella se obtiene la distancia entre puntos próximos:
+\begin{equation}\label{eq:ds2}
+  g_{ij}=\bm{e}_i\cdot\bm{e}_j,\qquad
+  ds^2=d\bm{r}\cdot d\bm{r}=g_{ij}\,dx^i\,dx^j .
+\end{equation}
+Las coordenadas se llaman \emph{ortogonales} si $g_{ij}=0$ para $i\neq j$. En ese caso basta conocer los \emph{factores de escala} $h_i=\lVert\bm{e}_i\rVert=\sqrt{g_{ii}}$, sin suma, que convierten un incremento de coordenada en una longitud. La tabla~\ref{tab:escalas} reúne los de uso más común.
 
-\subsection{Formas diferenciales y derivada exterior}
-\guia{sintetizar}{\cite[§51 y §52]{bowenwang2}; \cite[§2.9]{carroll2014}}
+\begin{table}[htbp]
+  \centering
+  \caption{Coordenadas ortogonales habituales. En las esféricas, $\theta$ es el ángulo con el eje $z$, y $\varphi$, el azimut. Elaboración propia.}
+  \label{tab:escalas}
+  \small
+  \begin{tabular}{llll}
+    \toprule
+    Sistema & Posición en coordenadas cartesianas & $ds^2$ & $h_i$ \\
+    \midrule
+    Polares $(r,\varphi)$ & $(r\cos\varphi,\;r\sin\varphi)$ & $dr^2+r^2d\varphi^2$ & $1,\;r$ \\
+    Cilíndricas $(r,\varphi,z)$ & $(r\cos\varphi,\;r\sin\varphi,\;z)$ & $dr^2+r^2d\varphi^2+dz^2$ & $1,\;r,\;1$ \\
+    Esféricas $(r,\theta,\varphi)$ & $(r\sin\theta\cos\varphi,\;r\sin\theta\sin\varphi,\;r\cos\theta)$ & $dr^2+r^2d\theta^2+r^2\sin^2\!\theta\,d\varphi^2$ & $1,\;r,\;r\sin\theta$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
-\subsection{Integración y teorema de Stokes generalizado}
-\guia{sintetizar}{\cite[cap. 13]{bowenwang2}; \cite[§2.10 y ap. E]{carroll2014}}
+\begin{ejemplo}\label{ej:polares}
+En coordenadas polares, si $\bm{i}$ y $\bm{j}$ son los vectores cartesianos unitarios,
+\[
+  \bm{e}_r=\cos\varphi\,\bm{i}+\sin\varphi\,\bm{j},\qquad
+  \bm{e}_\varphi=-r\sin\varphi\,\bm{i}+r\cos\varphi\,\bm{j}.
+\]
+El segundo tiene longitud $r$, porque un mismo giro desplaza más a los puntos más alejados (figura~\ref{fig:polares}). Las coordenadas dejan de ser válidas en el origen, donde $\bm{e}_\varphi=\bm{0}$ y el ángulo no está definido.
 
-\subsection{Curvas, superficies y curvatura extrínseca}
-\guia{sintetizar}{\cite[§3.1 y §3.2]{itskov2007}; \cite[cap. 11]{bowenwang2}; \cite[ap. C y D]{carroll2014}}
-\figprev{Python}{superficies con geodésicas}
+El campo constante $\bm{i}$ tiene componentes $v^i=\bm{e}^i\cdot\bm{i}$, es decir, $v^r=\cos\varphi$ y $v^\varphi=-\sin\varphi/r$. El campo no cambia de un punto a otro, pero sus componentes sí. Este hecho es el origen de la derivada covariante.
+\end{ejemplo}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[font=\small, >=latex]
+    % (a) base natural
+    \begin{scope}
+      \foreach \rr in {1.1,2.2,3.3} \draw[gray!50] (0:\rr) arc (0:90:\rr);
+      \foreach \an in {0,25,65,90} \draw[gray!50] (0,0) -- (\an:3.9);
+      \foreach \rr/\an in {1.1/25, 2.2/25, 2.2/65}{
+        \draw[->, thick, MidnightBlue] (\an:\rr) -- ++(\an:0.8);
+        \draw[->, thick, BrickRed] (\an:\rr) -- ++({\an+90}:{0.5*\rr});
+        \fill (\an:\rr) circle (1.3pt);}
+      \node[MidnightBlue, fill=white, inner sep=1pt] at ($(25:2.95)+(0.05,-0.27)$) {$\bm{e}_r$};
+      \node[BrickRed, fill=white, inner sep=1pt] at ($(25:2.2)+(115:1.1)+(0.32,0.08)$) {$\bm{e}_\varphi$};
+      \node at (1.9,-0.5) {(a) Base natural en tres puntos};
+    \end{scope}
+    % (b) variación de e_r
+    \begin{scope}[xshift=7cm]
+      \draw[gray!50] (0:2.2) arc (0:80:2.2);
+      \foreach \an in {15,55}{
+        \draw[gray!50] (0,0) -- (\an:2.2);
+        \draw[->, thick, MidnightBlue] (\an:2.2) -- ++(\an:1.5);
+        \fill (\an:2.2) circle (1.3pt);}
+      \draw (15:0.8) arc (15:55:0.8);
+      \node at (35:1.13) {$\Delta\varphi$};
+      \node[MidnightBlue] at ($(15:3.7)+(0.1,0.3)$) {$\bm{e}_r(\varphi)$};
+      \node[MidnightBlue] at ($(55:3.7)+(0.3,0.25)$) {$\bm{e}_r(\varphi+\Delta\varphi)$};
+      % comparación con origen común
+      \begin{scope}[shift={(4.6,1.3)}]
+        \draw[->, thick, MidnightBlue] (0,0) -- (15:1.5);
+        \draw[->, thick, MidnightBlue] (0,0) -- (55:1.5);
+        \draw[->, thick, BrickRed] (15:1.5) -- (55:1.5);
+        \node[BrickRed] at (35:1.85) {$\Delta\bm{e}_r$};
+      \end{scope}
+      \node at (2.9,-0.5) {(b) Cambio de $\bm{e}_r$ al aumentar $\varphi$};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Coordenadas polares. (a) La base natural cambia de dirección con $\varphi$, y $\bm{e}_\varphi$ cambia de longitud con $r$; sus flechas están reducidas a la mitad. (b) Al llevar los dos vectores $\bm{e}_r$ a un origen común, su diferencia apunta aproximadamente en la dirección de $\bm{e}_\varphi$. El panel (b) sigue la idea de Schutz \cite[fig.~5.6]{schutz2009}.}
+  \label{fig:polares}
+\end{figure}
+
+\paragraph{Cambio de coordenadas.}
+Si se pasa a otras coordenadas $x'^i$, la regla de la cadena da $\bm{e}'_j=(\partial x^i/\partial x'^j)\,\bm{e}_i$. Las matrices del apartado~\ref{sec:cambio-base} son ahora matrices jacobianas, distintas en cada punto:
+\begin{equation}\label{eq:jacobianas}
+  {P^i}_j=\frac{\partial x^i}{\partial x'^j},\qquad
+  {Q^i}_j=\frac{\partial x'^i}{\partial x^j}.
+\end{equation}
+Con ellas, la ley~\eqref{eq:ley-transformacion} vale en cada punto sin más cambios \cite[§2.3]{itskov2007}. Para el tipo $(0,p)$ es la forma en que la escribió Ricci, ecuación~\eqref{eq:transformacion-ricci}. Las componentes $\partial f/\partial x^i$ del gradiente de una función cumplen la ley de los covectores, y las componentes $dx^i/dt$ de una velocidad, la de los vectores.
+
+Conviene una advertencia: las coordenadas $x^i$ de un punto no son componentes de un vector, aunque lleven índice alto, porque en general su cambio no es lineal. Sí lo son sus diferenciales $dx^i$ \cite[ap. I.4]{malvern1969}.
+
+\subsection{Componentes físicas y bases no coordenadas}\label{sec:fisicas}
+
+\paragraph{Componentes físicas.}
+En la base natural, las componentes de un mismo vector pueden tener unidades distintas. Un disco que gira con velocidad angular $\omega$ tiene un campo de velocidades $\bm{v}=\omega\,\bm{e}_\varphi$. Su componente $v^\varphi=\omega$ se mide en radianes por segundo, no en metros por segundo. Para recuperar magnitudes medibles se normaliza la base. En coordenadas ortogonales, y sin suma sobre $i$,
+\begin{equation}\label{eq:componentes-fisicas}
+  \hat{\bm{e}}_i=\frac{1}{h_i}\,\bm{e}_i,\qquad
+  v_{\hat\imath}=h_i\,v^i=\frac{v_i}{h_i},\qquad
+  T_{\hat\imath\hat\jmath}=h_i h_j\,T^{ij}=\frac{T_{ij}}{h_i h_j}.
+\end{equation}
+Estas son las \emph{componentes físicas} \cite[§46]{bowenwang2}. En el disco, $v_{\hat\varphi}=r\omega$, la velocidad que se mide en cada punto. Como la base $\{\hat{\bm{e}}_i\}$ es ortonormal, subir o bajar un índice no altera su valor, y por eso se escriben todos abajo. Si las coordenadas no son ortogonales, los autores definen de maneras distintas las componentes físicas de los tensores de orden superior \cite[ap. I.5]{malvern1969}.
+
+\paragraph{Bases no coordenadas.}
+La comodidad de la base normalizada tiene un precio: en general, no es la base natural de ningún sistema de coordenadas. Para comprobarlo, cada vector $\bm{u}$ se identifica con la derivada en su dirección, $\bm{u}(f)=u^i\,\partial f/\partial x^i$, y se define el \emph{corchete} de dos campos:
+\begin{equation}\label{eq:corchete}
+  [\bm{u},\bm{v}](f)=\bm{u}\bigl(\bm{v}(f)\bigr)-\bm{v}\bigl(\bm{u}(f)\bigr).
+\end{equation}
+En una base natural, los corchetes $[\bm{e}_i,\bm{e}_j]$ son nulos, porque las derivadas parciales conmutan. El recíproco también es cierto: un conjunto de campos que forman base en cada punto es, localmente, la base natural de unas coordenadas si y solo si todos sus corchetes se anulan \cite[§46]{bowenwang2}. En polares, $\hat{\bm{e}}_r$ actúa como $\partial/\partial r$, y $\hat{\bm{e}}_\varphi$, como $\tfrac1r\,\partial/\partial\varphi$. Por tanto,
+\begin{equation}\label{eq:corchete-polar}
+  [\hat{\bm{e}}_r,\hat{\bm{e}}_\varphi](f)
+  =\frac{\partial}{\partial r}\!\left(\frac1r\frac{\partial f}{\partial\varphi}\right)-\frac1r\frac{\partial^2 f}{\partial\varphi\,\partial r}
+  =-\frac{1}{r^2}\frac{\partial f}{\partial\varphi},
+  \qquad\text{es decir,}\qquad
+  [\hat{\bm{e}}_r,\hat{\bm{e}}_\varphi]=-\frac1r\,\hat{\bm{e}}_\varphi\neq\bm{0}.
+\end{equation}
+
+Schutz llega a la misma conclusión con la base dual \cite[§5.5]{schutz2009}. La consecuencia práctica es que algunas fórmulas de los apartados siguientes solo valen en bases coordenadas, entre ellas la simetría de los símbolos de Christoffel. Se trabaja, pues, en la base natural, y el resultado se convierte al final en componentes físicas.
+
+En relatividad, las bases ortonormales definidas en cada punto se llaman \emph{tétradas}. En ellas, la métrica toma la forma de Minkowski en todo punto, también en un espacio-tiempo curvo \cite[ap. J]{carroll2014}.
+
+\subsection{Símbolos de Christoffel y derivada covariante}\label{sec:christoffel}
+
+\paragraph{El problema.}
+Al derivar un campo vectorial $\bm{v}=v^i\bm{e}_i$ deben derivarse tanto las componentes como los vectores de la base:
+\begin{equation}\label{eq:derivada-campo}
+  \frac{\partial\bm{v}}{\partial x^j}=\frac{\partial v^i}{\partial x^j}\,\bm{e}_i+v^i\,\frac{\partial\bm{e}_i}{\partial x^j}.
+\end{equation}
+El segundo término solo desaparece si la base es constante. Como $\partial\bm{e}_i/\partial x^j$ es un vector, puede expresarse en la propia base. Sus componentes son los \emph{símbolos de Christoffel} \cite[§5.3]{schutz2009}:
+\begin{equation}\label{eq:christoffel}
+  \frac{\partial\bm{e}_i}{\partial x^j}=\Gamma^k_{ij}\,\bm{e}_k .
+\end{equation}
+El símbolo $\Gamma^k_{ij}$ indica, por tanto, cuánto varía $\bm{e}_i$ en la dirección de $\bm{e}_k$ al avanzar a lo largo de $x^j$. En una base natural son simétricos en los índices bajos, $\Gamma^k_{ij}=\Gamma^k_{ji}$, porque $\partial\bm{e}_i/\partial x^j=\partial^2\bm{r}/\partial x^j\partial x^i$ \cite[§2.5]{itskov2007}.
+
+\paragraph{Derivada covariante.}
+Al sustituir~\eqref{eq:christoffel} en~\eqref{eq:derivada-campo} y renombrar los índices mudos, resulta
+\begin{equation}\label{eq:covariante-vector}
+  \frac{\partial\bm{v}}{\partial x^j}=(\nabla_j v^i)\,\bm{e}_i,\qquad
+  \nabla_j v^i=\frac{\partial v^i}{\partial x^j}+\Gamma^i_{kj}\,v^k .
+\end{equation}
+Las cantidades $\nabla_j v^i$ son las componentes de un tensor de tipo $(1,1)$, la \emph{derivada covariante} $\nabla\bm{v}$. Otros autores las escriben $v^i{}_{;j}$ o $v^i|_j$. Cada término por separado depende de las coordenadas de un modo que no es tensorial; solo su suma lo es.
+
+Para un covector, el signo cambia. Se deduce de que $\alpha_i v^i$ es un escalar, cuya derivada covariante es la ordinaria, y de exigir la regla del producto \cite[§5.3]{schutz2009}:
+\begin{equation}\label{eq:covariante-covector}
+  \nabla_j\alpha_i=\frac{\partial\alpha_i}{\partial x^j}-\Gamma^k_{ij}\,\alpha_k .
+\end{equation}
+Es la operación que Ricci introdujo en el siglo~XIX (apartado~\ref{sec:ricci}). Para un tensor cualquiera se añade un término por cada índice, con signo positivo si es alto y negativo si es bajo \cite[§47]{bowenwang2}. Por ejemplo,
+\begin{equation}\label{eq:covariante-mixto}
+  \nabla_k{T^i}_j=\frac{\partial{T^i}_j}{\partial x^k}+\Gamma^i_{mk}\,{T^m}_j-\Gamma^m_{jk}\,{T^i}_m .
+\end{equation}
+
+\paragraph{Los símbolos a partir de la métrica.}
+En coordenadas cartesianas, las componentes $g_{ij}$ son constantes y los símbolos de Christoffel se anulan, de modo que $\nabla_k g_{ij}=0$. Como esta es una ecuación entre tensores, se cumple en todas las coordenadas \cite[§5.4]{schutz2009}:
+\begin{equation}\label{eq:ricci-lema}
+  \nabla_k g_{ij}=0,\qquad\text{es decir,}\qquad
+  \frac{\partial g_{ij}}{\partial x^k}=\Gamma^m_{ik}\,g_{mj}+\Gamma^m_{jk}\,g_{im}.
+\end{equation}
+Este resultado se conoce como teorema de Ricci \cite[§2.5]{itskov2007}. Permite subir y bajar índices dentro de una derivada covariante. Además, determina los símbolos.
+
+\begin{proposicion}\label{prop:christoffel}
+En una base natural,
+\begin{equation}\label{eq:christoffel-metrica}
+  \Gamma^k_{ij}=\tfrac12\,g^{kl}\left(\frac{\partial g_{li}}{\partial x^j}+\frac{\partial g_{lj}}{\partial x^i}-\frac{\partial g_{ij}}{\partial x^l}\right).
+\end{equation}
+\end{proposicion}
+
+\begin{proof}
+Sea $\Gamma_{l,ij}=g_{lm}\Gamma^m_{ij}$, simétrico en $i$ y $j$. La ecuación~\eqref{eq:ricci-lema}, escrita con tres ordenaciones de los índices, da
+\[
+  \frac{\partial g_{li}}{\partial x^j}=\Gamma_{i,lj}+\Gamma_{l,ij},\qquad
+  \frac{\partial g_{lj}}{\partial x^i}=\Gamma_{j,li}+\Gamma_{l,ji},\qquad
+  \frac{\partial g_{ij}}{\partial x^l}=\Gamma_{j,il}+\Gamma_{i,jl}.
+\]
+Al sumar las dos primeras y restar la tercera, la simetría cancela los demás términos y queda $2\,\Gamma_{l,ij}$. Basta multiplicar por $\tfrac12 g^{kl}$.
+\end{proof}
+
+La fórmula solo utiliza la métrica, sin recurrir a unas coordenadas cartesianas. Por eso conserva su utilidad en superficies y variedades, donde esas coordenadas pueden no existir (apartado~\ref{sec:riemann}).
+
+\begin{ejemplo}\label{ej:christoffel}
+En polares, la única componente variable de la métrica es $g_{\varphi\varphi}=r^2$, y los símbolos no nulos son
+\[
+  \Gamma^r_{\varphi\varphi}=-r,\qquad \Gamma^\varphi_{r\varphi}=\Gamma^\varphi_{\varphi r}=\frac1r .
+\]
+El segundo expresa lo que muestra la figura~\ref{fig:polares}: al girar, $\bm{e}_r$ cambia en la dirección de $\bm{e}_\varphi$. Para el campo constante del ejemplo~\ref{ej:polares}, las derivadas parciales de las componentes no son nulas, pero las covariantes sí:
+\begin{align*}
+  \nabla_\varphi v^r&=\frac{\partial v^r}{\partial\varphi}+\Gamma^r_{\varphi\varphi}\,v^\varphi=-\sin\varphi+(-r)\left(-\frac{\sin\varphi}{r}\right)=0,\\
+  \nabla_\varphi v^\varphi&=\frac{\partial v^\varphi}{\partial\varphi}+\Gamma^\varphi_{r\varphi}\,v^r=-\frac{\cos\varphi}{r}+\frac{\cos\varphi}{r}=0,\\
+  \nabla_r v^\varphi&=\frac{\partial v^\varphi}{\partial r}+\Gamma^\varphi_{\varphi r}\,v^\varphi=\frac{\sin\varphi}{r^2}-\frac{\sin\varphi}{r^2}=0,
+\end{align*}
+y $\nabla_r v^r=0$ de forma inmediata. La derivada covariante reconoce que el campo es constante. En esféricas, los símbolos no nulos son
+\[
+  \Gamma^r_{\theta\theta}=-r,\quad
+  \Gamma^r_{\varphi\varphi}=-r\sin^2\!\theta,\quad
+  \Gamma^\theta_{r\theta}=\Gamma^\varphi_{r\varphi}=\frac1r,\quad
+  \Gamma^\theta_{\varphi\varphi}=-\sin\theta\cos\theta,\quad
+  \Gamma^\varphi_{\theta\varphi}=\cot\theta,
+\]
+junto con los que resultan de intercambiar los índices bajos.
+\end{ejemplo}
+
+\paragraph{Los símbolos no forman un tensor.}
+Al cambiar de coordenadas aparece un término adicional \cite[§47]{bowenwang2}:
+\begin{equation}\label{eq:christoffel-cambio}
+  \Gamma'^{\,k}_{ij}=\frac{\partial x'^k}{\partial x^c}\,\frac{\partial x^a}{\partial x'^i}\,\frac{\partial x^b}{\partial x'^j}\;\Gamma^c_{ab}
+  +\frac{\partial x'^k}{\partial x^c}\,\frac{\partial^2x^c}{\partial x'^i\,\partial x'^j}.
+\end{equation}
+Un tensor nulo en una base lo es en todas. Los símbolos de Christoffel, en cambio, se anulan en coordenadas cartesianas y no en polares, aunque el espacio sea el mismo. Que no sean cero no indica, pues, que el espacio sea curvo.
+
+\paragraph{Derivada a lo largo de una curva.}
+Si un punto recorre la curva $x^j(t)$, el campo $\bm{v}$ varía según \cite[§48]{bowenwang2}
+\begin{equation}\label{eq:derivada-curva}
+  \frac{d\bm{v}}{dt}=\left(\frac{dv^i}{dt}+\Gamma^i_{kj}\,v^k\,\frac{dx^j}{dt}\right)\bm{e}_i .
+\end{equation}
+Si $\bm{v}$ es la velocidad de una partícula, se obtiene su aceleración. En polares, las componentes son $\ddot r-r\dot\varphi^2$ y $\ddot\varphi+\tfrac2r\,\dot r\dot\varphi$; la segunda, multiplicada por $h_\varphi=r$, da la componente física $r\ddot\varphi+2\dot r\dot\varphi$. Los términos centrípeto y de Coriolis de la mecánica elemental proceden, por tanto, de los símbolos de Christoffel. La condición $d\bm{v}/dt=\bm{0}$ define el transporte paralelo, que se trata en el apartado~\ref{sec:riemann}.
+
+\subsection{Gradiente, divergencia, rotacional y laplaciano}\label{sec:operadores}
+
+Con la derivada covariante, los operadores del cálculo vectorial se escriben una sola vez para todas las coordenadas. La regla es sencilla: se parte de la expresión cartesiana, se cambian las derivadas parciales por covariantes y se coloca cada índice en su nivel. El resultado es una ecuación tensorial que coincide con la original en coordenadas cartesianas y, por tanto, es válida en todas.
+
+\paragraph{Gradiente.}
+La derivada de una función $f$ en la dirección de $\bm{u}$ es $u^i\,\partial f/\partial x^i$. Las parciales $\partial f/\partial x^i$ son las componentes de un covector, y el \emph{vector gradiente} se obtiene al subir el índice:
+\begin{equation}\label{eq:gradiente}
+  (\nabla f)^i=g^{ij}\,\frac{\partial f}{\partial x^j}.
+\end{equation}
+El gradiente de un campo vectorial es el tensor $\nabla\bm{v}$, de componentes $\nabla_j v^i$. En general, el gradiente aumenta en uno el orden del campo \cite[§2.4]{itskov2007}.
+
+\paragraph{Divergencia.}
+La divergencia es la traza del gradiente \cite[§2.6]{itskov2007}:
+\begin{equation}\label{eq:divergencia}
+  \operatorname{div}\bm{v}=\nabla_i v^i=\frac{\partial v^i}{\partial x^i}+\Gamma^i_{ki}\,v^k=\frac{1}{\sqrt g}\,\frac{\partial}{\partial x^i}\bigl(\sqrt g\;v^i\bigr),
+  \qquad g=\det(g_{ij}).
+\end{equation}
+La última forma, que evita calcular los símbolos, se sigue de la identidad $\sqrt g\,\Gamma^i_{ki}=\partial\sqrt g/\partial x^k$ \cite[§47]{bowenwang2}. El factor $\sqrt g$ es la densidad de volumen, $dV=\sqrt g\,dx^1\cdots dx^n$, lo que concuerda con el significado físico: la divergencia es el flujo neto que sale de un volumen pequeño, por unidad de volumen.
+
+En un tensor de segundo orden se contrae el índice de la derivada con uno de los del tensor, y el resultado es un vector. En este artículo se toma $(\operatorname{div}\bm{\sigma})^i=\nabla_j\sigma^{ij}$. El orden importa si el tensor no es simétrico.
+
+\paragraph{Rotacional.}
+En un espacio euclídeo orientado de dimensión 3, con coordenadas a derechas,
+\begin{equation}\label{eq:rotacional}
+  (\operatorname{rot}\bm{v})^k=\frac{1}{\sqrt g}\,\varepsilon^{kij}\,\nabla_i v_j=\frac{1}{\sqrt g}\,\varepsilon^{kij}\,\frac{\partial v_j}{\partial x^i},
+\end{equation}
+donde $\varepsilon^{kij}$ tiene los mismos valores que $\varepsilon_{kij}$ en~\eqref{eq:vectorial}. Los símbolos de Christoffel desaparecen, porque son simétricos en $i$ y $j$ y se contraen con un objeto antisimétrico. El rotacional solo depende de la parte antisimétrica de $\nabla\bm{v}$, que existe en cualquier dimensión y que Bowen y Wang toman como definición \cite[§47]{bowenwang2}. La derivada exterior recoge esta idea más adelante.
+
+\paragraph{Laplaciano.}
+El laplaciano de una función es la divergencia de su gradiente \cite[§47]{bowenwang2}:
+\begin{equation}\label{eq:laplaciano}
+  \Delta f=g^{ij}\,\nabla_i\nabla_j f=\frac{1}{\sqrt g}\,\frac{\partial}{\partial x^i}\left(\sqrt g\;g^{ij}\,\frac{\partial f}{\partial x^j}\right).
+\end{equation}
+También se aplica a vectores, $(\Delta\bm{v})^k=g^{ij}\nabla_i\nabla_j v^k$. En ese caso, fuera de las coordenadas cartesianas, las componentes del laplaciano no son los laplacianos de las componentes. Se cumplen además las identidades \cite[§2.6]{itskov2007}
+\begin{equation}\label{eq:identidades}
+  \operatorname{rot}\nabla f=\bm{0},\qquad
+  \operatorname{div}\operatorname{rot}\bm{v}=0,\qquad
+  \nabla(\operatorname{div}\bm{v})=\operatorname{rot}\operatorname{rot}\bm{v}+\Delta\bm{v}.
+\end{equation}
+
+\paragraph{Fórmulas en coordenadas ortogonales.}
+Con componentes físicas y $H=h_1h_2h_3=\sqrt g$, las expresiones anteriores se reducen a las de los manuales \cite[ap. II.2]{malvern1969}. Si $(i,j,k)$ es una permutación cíclica de $(1,2,3)$ y no se aplica el convenio de suma,
+\begin{equation}\label{eq:ortogonales}
+\begin{gathered}
+  (\nabla f)_{\hat\imath}=\frac{1}{h_i}\frac{\partial f}{\partial x^i},\qquad
+  \operatorname{div}\bm{v}=\frac1H\sum_{i=1}^{3}\frac{\partial}{\partial x^i}\left(\frac{H}{h_i}\,v_{\hat\imath}\right),\\
+  (\operatorname{rot}\bm{v})_{\hat\imath}=\frac{1}{h_jh_k}\left[\frac{\partial(h_k v_{\hat k})}{\partial x^j}-\frac{\partial(h_j v_{\hat\jmath})}{\partial x^k}\right],\qquad
+  \Delta f=\frac1H\sum_{i=1}^{3}\frac{\partial}{\partial x^i}\left(\frac{H}{h_i^2}\,\frac{\partial f}{\partial x^i}\right).
+\end{gathered}
+\end{equation}
+
+\begin{ejemplo}\label{ej:tubo}
+En cilíndricas, $H=r$, y el laplaciano es
+\[
+  \Delta f=\frac1r\frac{\partial}{\partial r}\left(r\,\frac{\partial f}{\partial r}\right)+\frac{1}{r^2}\frac{\partial^2f}{\partial\varphi^2}+\frac{\partial^2f}{\partial z^2}.
+\]
+Considérese un tubo de material homogéneo e isótropo, en régimen estacionario y sin fuentes de calor. La conservación de la energía exige $\operatorname{div}\bm{q}=0$ y, como $\bm{q}=-k\nabla\theta$, resulta $\Delta\theta=0$, donde $\theta$ es la temperatura. Si esta solo depende de $r$,
+\[
+  \frac1r\frac{d}{dr}\left(r\,\frac{d\theta}{dr}\right)=0\quad\Longrightarrow\quad\theta(r)=A+B\ln r .
+\]
+La temperatura no varía linealmente, a diferencia de lo que ocurre en una pared plana, porque el flujo atraviesa superficies cada vez mayores. En un medio anisótropo, la misma ley de conservación se escribe $\nabla_i\bigl(K^{ij}\,\nabla_j\theta\bigr)=0$ en cualquier sistema de coordenadas.
+\end{ejemplo}
+
+\begin{ejemplo}\label{ej:equilibrio-polar}
+El equilibrio de un sólido sin fuerzas de volumen exige $\operatorname{div}\bm{\sigma}=\bm{0}$, es decir, $\nabla_j\sigma^{ij}=0$. En un problema plano en coordenadas polares, al desarrollar las derivadas covariantes con los símbolos del ejemplo~\ref{ej:christoffel} y pasar a componentes físicas, resulta
+\begin{equation}\label{eq:equilibrio-polar}
+\begin{aligned}
+  \frac{\partial\sigma_{rr}}{\partial r}+\frac1r\frac{\partial\sigma_{r\varphi}}{\partial\varphi}+\frac{\sigma_{rr}-\sigma_{\varphi\varphi}}{r}&=0,\\
+  \frac{\partial\sigma_{r\varphi}}{\partial r}+\frac1r\frac{\partial\sigma_{\varphi\varphi}}{\partial\varphi}+\frac{2\,\sigma_{r\varphi}}{r}&=0,
+\end{aligned}
+\end{equation}
+donde se han omitido los acentos circunflejos de los índices. Los términos sin derivadas proceden de los símbolos de Christoffel, es decir, del cambio de la base de un punto a otro. Estas ecuaciones se emplean en el caso de la placa con un agujero (apartado~\ref{caso:agujero}).
+\end{ejemplo}
+
+\subsection{Derivada de Lie}\label{sec:lie}
+
+La derivada covariante necesita símbolos de Christoffel, es decir, una regla para comparar bases en puntos vecinos. Existe otra derivada que prescinde de ella y utiliza, en su lugar, un campo vectorial.
+
+\paragraph{Flujo y definición.}
+Un campo $\bm{v}$ puede verse como la velocidad de un fluido estacionario. Las trayectorias de sus partículas, soluciones de $dx^i/dt=v^i(x)$, se llaman \emph{curvas integrales}, y la aplicación que lleva cada punto a su posición tras un tiempo $t$ es el \emph{flujo} de $\bm{v}$ \cite[§49]{bowenwang2}. El flujo arrastra los puntos y, con ellos, las curvas y sus vectores tangentes. La \emph{derivada de Lie} $\mathcal{L}_{\bm{v}}\bm{w}$ mide la rapidez con que el campo $\bm{w}$ se aparta de su copia arrastrada por el flujo. Para vectores coincide con el corchete del apartado~\ref{sec:fisicas}:
+\begin{equation}\label{eq:lie-vector}
+  \mathcal{L}_{\bm{v}}\bm{w}=[\bm{v},\bm{w}],\qquad
+  (\mathcal{L}_{\bm{v}}\bm{w})^i=v^j\,\frac{\partial w^i}{\partial x^j}-w^j\,\frac{\partial v^i}{\partial x^j}.
+\end{equation}
+
+Para una función es la derivada en la dirección de $\bm{v}$, $\mathcal{L}_{\bm{v}}f=v^j\,\partial f/\partial x^j$, y para los demás tensores se deduce de la regla del producto \cite[ap. B]{carroll2014}. Cada índice alto aporta un término negativo, y cada índice bajo, uno positivo:
+\begin{equation}\label{eq:lie-tensor}
+  (\mathcal{L}_{\bm{v}}T)^i{}_j=v^k\,\frac{\partial{T^i}_j}{\partial x^k}-\frac{\partial v^i}{\partial x^k}\,{T^k}_j+\frac{\partial v^k}{\partial x^j}\,{T^i}_k .
+\end{equation}
+El resultado es un tensor, aunque solo contenga derivadas parciales. Si estas se sustituyen por derivadas covariantes, los símbolos de Christoffel se cancelan y el valor no cambia.
+
+\paragraph{Diferencia con la derivada covariante.}
+Las dos derivadas responden a preguntas distintas. Para $\nabla_{\bm{v}}\bm{w}=v^j\nabla_j\bm{w}$ solo importa el valor de $\bm{v}$ en el punto. La de Lie depende también de cómo varía $\bm{v}$ a su alrededor, porque esa variación deforma lo que el flujo arrastra.
+
+\begin{ejemplo}\label{ej:lie}
+Sea $\bm{v}=-y\,\bm{i}+x\,\bm{j}$ el campo de velocidades de una rotación del plano con velocidad angular unidad, y sea $\bm{w}=\bm{i}$. Como $\bm{w}$ es constante, $\nabla_{\bm{v}}\bm{w}=\bm{0}$. Sin embargo, la ecuación~\eqref{eq:lie-vector} da
+\[
+  \mathcal{L}_{\bm{v}}\bm{w}=-\frac{\partial\bm{v}}{\partial x}=-\bm{j}.
+\]
+El flujo gira los vectores que arrastra, y un campo que no gira con él se aparta de su copia.
+\end{ejemplo}
+
+\paragraph{Simetrías de la métrica.}
+Aplicada a la métrica, la fórmula se reduce a
+\begin{equation}\label{eq:lie-metrica}
+  (\mathcal{L}_{\bm{v}}g)_{ij}=\nabla_i v_j+\nabla_j v_i .
+\end{equation}
+Si es nula, el flujo conserva las distancias, y $\bm{v}$ se llama \emph{campo de Killing} \cite[ap. C.3]{wald1984}. La condición tiene una lectura mecánica: si $\bm{v}$ es la velocidad de un medio, el segundo miembro es el doble del tensor velocidad de deformación, que se anula cuando el movimiento es el de un sólido rígido. En relatividad, los campos de Killing expresan las simetrías del espacio-tiempo. Si en unas coordenadas la métrica no depende de $x^k$, el vector $\bm{e}_k$ es un campo de Killing. Así ocurre con $\bm{e}_\varphi$ en polares, cuyo flujo es la rotación del ejemplo anterior.
+
+\subsection{Formas diferenciales y derivada exterior}\label{sec:formas}
+
+Una \emph{forma diferencial} de grado $p$ es un campo de las $p$-formas del apartado~\ref{sec:simetria}. Como los covectores $\bm{e}^i$ de la base dual son los diferenciales $dx^i$ de las coordenadas, se escribe
+\begin{equation}\label{eq:forma-dif}
+  \omega=\frac{1}{p!}\,\omega_{i_1\cdots i_p}\,dx^{i_1}\wedge\cdots\wedge dx^{i_p}.
+\end{equation}
+Una función es una 0-forma.
+
+\paragraph{Derivada exterior.}
+La derivada exterior convierte una $p$-forma en una $(p+1)$-forma \cite[§51]{bowenwang2}:
+\begin{equation}\label{eq:derivada-exterior}
+  d\omega=\frac{1}{p!}\,\frac{\partial\omega_{i_1\cdots i_p}}{\partial x^k}\,dx^k\wedge dx^{i_1}\wedge\cdots\wedge dx^{i_p}.
+\end{equation}
+Para una función, $df=(\partial f/\partial x^k)\,dx^k$ es su diferencial. Para una 1-forma $\alpha$,
+\begin{equation}\label{eq:d-uno}
+  (d\alpha)_{ij}=\frac{\partial\alpha_j}{\partial x^i}-\frac{\partial\alpha_i}{\partial x^j}.
+\end{equation}
+Las derivadas parciales de $\alpha$ no forman un tensor, pero los términos que lo impiden son simétricos en $i$ y $j$ y desaparecen al antisimetrizar. Por eso $d$ no necesita métrica ni símbolos de Christoffel, y está definida en cualquier variedad \cite[§2.9]{carroll2014}. Cumple dos propiedades básicas:
+\begin{equation}\label{eq:d-propiedades}
+  d(d\omega)=0,\qquad
+  d(\omega\wedge\eta)=d\omega\wedge\eta+(-1)^p\,\omega\wedge d\eta ,
+\end{equation}
+donde $p$ es el grado de $\omega$. La primera se debe a que las derivadas segundas son simétricas y el producto exterior es antisimétrico.
+
+\paragraph{Relación con el cálculo vectorial.}
+En el espacio euclídeo de dimensión 3, la métrica y la orientación permiten identificar las 1-formas y las 2-formas con vectores, y las 3-formas con funciones. La derivada exterior reúne entonces los tres operadores del apartado~\ref{sec:operadores}, como resume la tabla~\ref{tab:exterior}. Las identidades $\operatorname{rot}\nabla f=\bm{0}$ y $\operatorname{div}\operatorname{rot}\bm{v}=0$ son dos casos de $d^2=0$.
+
+\begin{table}[htbp]
+  \centering
+  \caption{La derivada exterior en dimensión 3, en coordenadas cartesianas. Elaboración propia.}
+  \label{tab:exterior}
+  \small
+  \begin{tabular}{clll}
+    \toprule
+    Grado & Forma & Objeto asociado & Su derivada exterior equivale a \\
+    \midrule
+    0 & $f$ & función $f$ & $\nabla f$ \\
+    1 & $v_1\,dx+v_2\,dy+v_3\,dz$ & vector $\bm{v}$ & $\operatorname{rot}\bm{v}$ \\
+    2 & $w_1\,dy\wedge dz+w_2\,dz\wedge dx+w_3\,dx\wedge dy$ & vector $\bm{w}$ & $\operatorname{div}\bm{w}$ \\
+    3 & $h\,dx\wedge dy\wedge dz$ & función $h$ & $0$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+El electromagnetismo ofrece un ejemplo notable. La 2-forma $F$ del campo electromagnético se obtiene de la 1-forma potencial, $F=dA$, y de ahí se sigue $dF=0$, que contiene dos de las cuatro ecuaciones de Maxwell \cite[§2.9]{carroll2014}.
+
+\paragraph{Formas cerradas y exactas.}
+Una forma es \emph{cerrada} si $d\omega=0$ y \emph{exacta} si $\omega=d\eta$ para alguna $\eta$. Toda forma exacta es cerrada. El \emph{lema de Poincaré} afirma que el recíproco es cierto localmente, en regiones que pueden contraerse a un punto \cite[§52]{bowenwang2}. Generaliza el hecho de que un campo sin rotacional es localmente un gradiente.
+
+\begin{ejemplo}\label{ej:cerrada}
+En el plano sin el origen, la 1-forma
+\[
+  \omega=\frac{-y\,dx+x\,dy}{x^2+y^2}
+\]
+es cerrada. En polares, y localmente, es $d\varphi$. No es exacta, porque el ángulo no puede definirse de manera continua en toda la región: aumenta $2\pi$ al dar una vuelta al origen. La derivada exterior detecta así un hueco en el dominio.
+\end{ejemplo}
+
+\subsection{Integración y teorema de Stokes generalizado}\label{sec:stokes}
+
+\paragraph{Qué se integra.}
+Sumar vectores de puntos distintos solo tiene sentido directo con una base constante. En coordenadas curvilíneas, integrar las componentes $v^i$ una a una no da, en general, las componentes de ningún vector. Las formas no presentan esa dificultad: una $p$-forma asigna un número a cada elemento orientado de dimensión $p$, y esos números pueden sumarse \cite[§2.10]{carroll2014}. En una región $U$ de dimensión $n$, con coordenadas orientadas positivamente,
+\begin{equation}\label{eq:integral}
+  \int_U h\;dx^1\wedge\cdots\wedge dx^n=\int_U h\;dx^1\cdots dx^n .
+\end{equation}
+La antisimetría incorpora el cambio de variables. En el plano, $dx=\cos\varphi\,dr-r\sin\varphi\,d\varphi$ y $dy=\sin\varphi\,dr+r\cos\varphi\,d\varphi$, de donde
+\[
+  dx\wedge dy=r\cos^2\!\varphi\;dr\wedge d\varphi-r\sin^2\!\varphi\;d\varphi\wedge dr=r\,dr\wedge d\varphi .
+\]
+El jacobiano aparece sin añadirlo a mano. Con una métrica se define la \emph{forma de volumen}, $\sqrt{|g|}\,dx^1\wedge\cdots\wedge dx^n$, que permite integrar funciones con independencia de las coordenadas. El valor absoluto es necesario en relatividad, donde $g=\det(g_{ij})$ es negativo.
+
+Para integrar una $p$-forma sobre una curva o una superficie de dimensión $p$ se sustituye en ella la parametrización, y el resultado es una integral ordinaria en los parámetros.
+
+\paragraph{El teorema.}
+El teorema fundamental del cálculo, el de Green, el de Stokes y el de la divergencia son casos de un mismo resultado.
+
+\begin{teorema}[Stokes]\label{teo:stokes}
+Sea $M$ una región orientada y compacta, de dimensión $p$, con borde regular a trozos $\partial M$ orientado de forma coherente. Si $\omega$ es una $(p-1)$-forma diferenciable en $M$,
+\begin{equation}\label{eq:stokes}
+  \int_M d\omega=\int_{\partial M}\omega .
+\end{equation}
+\end{teorema}
+
+La demostración puede verse en Bowen y Wang \cite[§71]{bowenwang2}. Consiste en reducir el problema a cubos, donde basta el teorema fundamental del cálculo en cada variable. La tabla~\ref{tab:stokes} recoge los casos clásicos.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Casos clásicos del teorema de Stokes. $\bm{\nu}$ es la normal unitaria, y $d\bm{l}$, el elemento de curva. Elaboración propia a partir de \cite[§71]{bowenwang2} y \cite[ap. E]{carroll2014}.}
+  \label{tab:stokes}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    Teorema & Región $M$ & Enunciado \\
+    \midrule
+    Fundamental del cálculo & intervalo $[a,b]$ & $\int_a^b f'(x)\,dx=f(b)-f(a)$ \\[2pt]
+    Green & región del plano & $\int_M\bigl(\frac{\partial v_y}{\partial x}-\frac{\partial v_x}{\partial y}\bigr)dA=\oint_{\partial M}\bm{v}\cdot d\bm{l}$ \\[2pt]
+    Stokes clásico & superficie en el espacio & $\int_M\operatorname{rot}\bm{v}\cdot\bm{\nu}\,dA=\oint_{\partial M}\bm{v}\cdot d\bm{l}$ \\[2pt]
+    Divergencia & región del espacio & $\int_M\operatorname{div}\bm{v}\;dV=\oint_{\partial M}\bm{v}\cdot\bm{\nu}\,dA$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+El teorema de la divergencia convierte los balances globales en ecuaciones locales. Por ejemplo, si en régimen estacionario y sin fuentes el flujo neto de calor a través del contorno de cualquier región es nulo, entonces $\int_M\operatorname{div}\bm{q}\,dV=0$ para toda $M$, lo que obliga a que $\operatorname{div}\bm{q}=0$. También puede usarse al revés. En el tubo del ejemplo~\ref{ej:tubo}, el calor que atraviesa cada cilindro de radio $r$ y longitud unidad es el mismo, $2\pi r\,q_{\hat r}=\text{constante}$. Por tanto, $d\theta/dr$ es proporcional a $1/r$, y se recupera el perfil logarítmico.
+
+El ejemplo~\ref{ej:cerrada} muestra la importancia de las hipótesis. En la circunferencia unidad, $\oint\omega=2\pi$, aunque $d\omega=0$. No hay contradicción: $\omega$ no está definida en el origen, de modo que el teorema no puede aplicarse al disco completo.
+
+\subsection{Curvas, superficies y curvatura extrínseca}\label{sec:superficies}
+
+\paragraph{Curvas.}
+Una curva del espacio se describe mediante $\bm{r}(s)$, donde $s$ es la longitud de arco. Su tangente $\bm{t}=d\bm{r}/ds$ es entonces unitaria. La \emph{curvatura} $\kappa=\lVert d\bm{t}/ds\rVert$ mide la rapidez con que cambia de dirección. Si $\kappa\neq0$, se definen la normal $\bm{n}=\kappa^{-1}d\bm{t}/ds$ y la binormal $\bm{b}=\bm{t}\times\bm{n}$, y se cumplen las \emph{fórmulas de Frenet} \cite[§3.1]{itskov2007}:
+\begin{equation}\label{eq:frenet}
+  \frac{d\bm{t}}{ds}=\kappa\,\bm{n},\qquad
+  \frac{d\bm{n}}{ds}=-\kappa\,\bm{t}+\tau\,\bm{b},\qquad
+  \frac{d\bm{b}}{ds}=-\tau\,\bm{n}.
+\end{equation}
+La \emph{torsión} $\tau$ indica cuánto se aparta la curva de un plano. Una circunferencia de radio $a$ tiene $\kappa=1/a$ y $\tau=0$.
+
+\paragraph{Métrica de una superficie.}
+Una superficie se describe con dos parámetros, $\bm{r}(u^1,u^2)$. En este apartado, los índices griegos valen 1 y 2. Los vectores $\bm{e}_\alpha=\partial\bm{r}/\partial u^\alpha$ generan el plano tangente, y con la normal unitaria $\bm{N}$ forman una base del espacio. Hay dos tensores que describen la superficie \cite[§3.2]{itskov2007}:
+\begin{equation}\label{eq:fundamentales}
+  g_{\alpha\beta}=\bm{e}_\alpha\cdot\bm{e}_\beta,\qquad
+  b_{\alpha\beta}=\frac{\partial\bm{e}_\alpha}{\partial u^\beta}\cdot\bm{N}.
+\end{equation}
+El primero, la \emph{primera forma fundamental}, es la métrica: permite medir longitudes, ángulos y áreas sin salir de la superficie. El segundo, la \emph{segunda forma fundamental}, mide cómo se curva la superficie dentro del espacio, es decir, su \emph{curvatura extrínseca}. Su signo depende del sentido de $\bm{N}$ y del convenio del autor; Carroll, por ejemplo, usa el opuesto \cite[ap. D]{carroll2014}.
+
+La derivada de los vectores tangentes ya no permanece en el plano tangente. Las \emph{fórmulas de Gauss} separan ambas partes \cite[§3.2]{itskov2007}:
+\begin{equation}\label{eq:gauss-formulas}
+  \frac{\partial\bm{e}_\alpha}{\partial u^\beta}=\Gamma^\gamma_{\alpha\beta}\,\bm{e}_\gamma+b_{\alpha\beta}\,\bm{N}.
+\end{equation}
+Los símbolos $\Gamma^\gamma_{\alpha\beta}$ se calculan con la fórmula~\eqref{eq:christoffel-metrica} aplicada a $g_{\alpha\beta}$, sin intervención de $b_{\alpha\beta}$. Al conservar solo la parte tangente se obtiene una derivada covariante propia de la superficie.
+
+\paragraph{Curvaturas principales.}
+El tensor mixto ${b^\alpha}_\beta=g^{\alpha\gamma}b_{\gamma\beta}$ es una aplicación lineal simétrica del plano tangente en sí mismo. Según el teorema~\ref{teo:espectral}, tiene dos valores propios reales, las \emph{curvaturas principales} $\kappa_1$ y $\kappa_2$, con direcciones propias que pueden tomarse ortogonales. Sus invariantes son la \emph{curvatura media} y la \emph{curvatura de Gauss}:
+\begin{equation}\label{eq:curvaturas}
+  H=\tfrac12\,{b^\alpha}_\alpha=\tfrac12(\kappa_1+\kappa_2),\qquad
+  K=\det({b^\alpha}_\beta)=\kappa_1\kappa_2=\frac{b_{11}b_{22}-(b_{12})^2}{g_{11}g_{22}-(g_{12})^2}.
+\end{equation}
+En una esfera de radio $a$, $\kappa_1=\kappa_2$ y $K=1/a^2$. En un cilindro del mismo radio, una curvatura principal es $1/a$ en valor absoluto y la otra es nula, de modo que $K=0$ y $H\neq0$. En una silla de montar, las dos tienen signos opuestos, y $K<0$.
+
+\paragraph{Lo intrínseco y lo extrínseco.}
+Un cilindro puede obtenerse enrollando una hoja de papel sin estirarla. Una hormiga que viviera en él y solo midiera distancias dentro de la superficie no lo distinguiría localmente de un plano \cite[§6.4]{schutz2009}. La curvatura media no es, pues, intrínseca: el plano y el cilindro tienen la misma métrica y distinta $H$. La de Gauss sí lo es, aunque su definición use $b_{\alpha\beta}$. La \emph{ecuación de Gauss} lo demuestra \cite[§60]{bowenwang2}:
+\begin{equation}\label{eq:gauss}
+  R_{\alpha\beta\gamma\delta}=b_{\alpha\gamma}\,b_{\beta\delta}-b_{\alpha\delta}\,b_{\beta\gamma},
+  \qquad\text{y, en particular,}\qquad
+  R_{1212}=K\,\det(g_{\alpha\beta}),
+\end{equation}
+donde $R_{\alpha\beta\gamma\delta}$ es el tensor de Riemann de la superficie, que se define en el apartado siguiente y se construye solo con $g_{\alpha\beta}$ y sus derivadas. Este resultado, el \emph{teorema egregio} de Gauss, explica por qué ningún mapa plano de la Tierra conserva todas las distancias: la esfera tiene $K=1/a^2$ y el plano, $K=0$.
+
+\paragraph{Geodésicas en una superficie.}
+Si un punto recorre la superficie con rapidez constante, las fórmulas de Gauss descomponen su aceleración:
+\begin{equation}\label{eq:aceleracion-superficie}
+  \ddot{\bm{r}}=\bigl(\ddot u^\gamma+\Gamma^\gamma_{\alpha\beta}\,\dot u^\alpha\dot u^\beta\bigr)\,\bm{e}_\gamma+b_{\alpha\beta}\,\dot u^\alpha\dot u^\beta\,\bm{N}.
+\end{equation}
+El segundo término es inevitable, porque lo impone la superficie. El primero es el que percibiría un habitante de ella. Si se anula, la curva es una \emph{geodésica}: no gira ni a un lado ni al otro, y es la más recta posible. En la esfera son los círculos máximos, y en el cilindro, las hélices, las circunferencias y las generatrices, que se convierten en rectas al desenrollarlo. La figura~\ref{fig:geodesicas} muestra cómo el signo de $K$ decide si unas geodésicas inicialmente paralelas se acercan o se separan.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\linewidth]{geodesicas.pdf}
+  \caption{Geodésicas en tres superficies de revolución, obtenidas al integrar numéricamente su ecuación. Las azules parten perpendiculares a la circunferencia discontinua, que también es una geodésica: convergen si $K>0$, conservan su separación si $K=0$ y divergen si $K<0$. En rojo, una geodésica oblicua en cada superficie. Elaboración propia.}
+  \label{fig:geodesicas}
+\end{figure}
 
 \subsection{De la superficie a la variedad: transporte paralelo, geodésicas y tensor de Riemann}\label{sec:riemann}
-\guia{sintetizar}{\cite[cap. 6]{schutz2009}; \cite[cap. 3 y ap. I]{carroll2014}; \cite[cap. 3]{wald1984}}
-\figprev{Python, con versión interactiva}{transporte paralelo en la esfera: el vector vuelve girado}
+
+\paragraph{Variedades.}
+La curvatura de Gauss se calcula sin salir de la superficie. Cabe entonces prescindir del espacio que la contiene y estudiar espacios curvos por sí mismos, de cualquier dimensión. Es lo que necesita la relatividad, porque nada indica que el espacio-tiempo esté sumergido en un espacio mayor \cite[cap. 3]{wald1984}. Una \emph{variedad} de dimensión $n$ es un espacio en el que, alrededor de cada punto, pueden usarse $n$ coordenadas, con cambios de coordenadas diferenciables. Cada punto tiene su propio espacio vectorial, el \emph{espacio tangente}, generado por los vectores $\bm{e}_i$ asociados a las coordenadas, y en él se aplica todo el álgebra de la sección~\ref{sec:algebra}.
+
+Los espacios tangentes de dos puntos distintos son espacios vectoriales diferentes, y no hay un modo inmediato de comparar sus vectores. Ese es el papel de la derivada covariante. En el apartado~\ref{sec:christoffel} se dedujo de las coordenadas cartesianas; aquí se exige directamente lo que entonces era una consecuencia. Dada una métrica, existe una única derivada covariante con símbolos simétricos, $\Gamma^k_{ij}=\Gamma^k_{ji}$, y que cumple $\nabla_kg_{ij}=0$ \cite[§3.1]{wald1984}. Es la \emph{conexión de Levi-Civita}, y sus símbolos son los de la fórmula~\eqref{eq:christoffel-metrica}.
+
+\paragraph{Transporte paralelo y geodésicas.}
+Un vector $\bm{v}$ se \emph{transporta paralelamente} a lo largo de una curva $x^j(\lambda)$ si su derivada covariante en la dirección de la curva es nula \cite[§6.4]{schutz2009}:
+\begin{equation}\label{eq:transporte}
+  \frac{dv^i}{d\lambda}+\Gamma^i_{kj}\,v^k\,\frac{dx^j}{d\lambda}=0 .
+\end{equation}
+Es la noción de Levi-Civita. En un espacio plano equivale a mantener constantes las componentes cartesianas. El transporte conserva longitudes y ángulos, porque la métrica tiene derivada covariante nula. Una geodésica es una curva que transporta paralelamente su propio vector tangente:
+\begin{equation}\label{eq:geodesica}
+  \frac{d^2x^i}{d\lambda^2}+\Gamma^i_{kj}\,\frac{dx^k}{d\lambda}\,\frac{dx^j}{d\lambda}=0 .
+\end{equation}
+Para cada punto y cada vector inicial hay una sola. Si la métrica es riemanniana, la curva más corta entre dos puntos, cuando existe, es una geodésica. Lo contrario no siempre ocurre: entre dos ciudades, el arco largo del círculo máximo también es geodésico. En relatividad, las curvas temporales que hacen extremo el tiempo propio son las geodésicas temporales \cite[§3.3]{wald1984}.
+
+\paragraph{El transporte depende del camino.}
+En un espacio plano, un vector transportado por una curva cerrada vuelve igual que salió. En uno curvo puede volver girado, como muestra la figura~\ref{fig:transporte}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.86\linewidth]{transporte_paralelo.pdf}
+  \caption{Transporte paralelo en la esfera. El vector inicial se muestra en verde, y el final, en rojo. (a) Triángulo con tres ángulos rectos, recorrido desde el polo. (b) Paralelo de colatitud $40^\circ$, recorrido hacia el este. Elaboración propia; el caso (a) sigue el ejemplo de Schutz \cite[§6.4]{schutz2009}. El programa de la figura incluye una versión interactiva.}
+  \label{fig:transporte}
+\end{figure}
+
+\begin{ejemplo}\label{ej:transporte}
+En una esfera de radio $a$, con $ds^2=a^2d\theta^2+a^2\sin^2\!\theta\,d\varphi^2$, los símbolos no nulos son $\Gamma^\theta_{\varphi\varphi}=-\sin\theta\cos\theta$ y $\Gamma^\varphi_{\theta\varphi}=\Gamma^\varphi_{\varphi\theta}=\cot\theta$. A lo largo del paralelo $\theta=\theta_0$, la ecuación~\eqref{eq:transporte}, escrita con las componentes físicas $v_{\hat\theta}=a\,v^\theta$ y $v_{\hat\varphi}=a\sin\theta_0\,v^\varphi$, queda
+\[
+  \frac{dv_{\hat\theta}}{d\varphi}=\cos\theta_0\;v_{\hat\varphi},\qquad
+  \frac{dv_{\hat\varphi}}{d\varphi}=-\cos\theta_0\;v_{\hat\theta}.
+\]
+El vector gira respecto de la base local a razón de $-\cos\theta_0$ por unidad de $\varphi$. Tras una vuelta ha girado $-2\pi\cos\theta_0$, que equivale a
+\[
+  2\pi(1-\cos\theta_0)=\frac{A}{a^2}=K\,A ,
+\]
+donde $A$ es el área del casquete encerrado. Para $\theta_0=40^\circ$ son unos $84^\circ$. En el ecuador el giro es de $360^\circ$ y el vector vuelve igual: el ecuador es una geodésica. El triángulo de la figura cubre un octavo de la esfera, con $KA=\pi/2$, y el giro es de $90^\circ$. En ambos casos, el giro es la curvatura multiplicada por el área.
+\end{ejemplo}
+
+\paragraph{El tensor de Riemann.}
+Para un contorno muy pequeño, el cambio de un vector es proporcional al vector y al área. El coeficiente es un tensor de cuarto orden. Se llega a él de forma más directa al comparar las derivadas covariantes segundas, que en un espacio curvo no conmutan \cite[§6.5]{schutz2009}:
+\begin{equation}\label{eq:riemann}
+\begin{gathered}
+  \nabla_k\nabla_l v^i-\nabla_l\nabla_k v^i={R^i}_{jkl}\,v^j,\\
+  {R^i}_{jkl}=\frac{\partial\Gamma^i_{jl}}{\partial x^k}-\frac{\partial\Gamma^i_{jk}}{\partial x^l}+\Gamma^i_{mk}\,\Gamma^m_{jl}-\Gamma^i_{ml}\,\Gamma^m_{jk}.
+\end{gathered}
+\end{equation}
+Este es el \emph{tensor de Riemann}. Los símbolos de Christoffel no son tensores, pero esta combinación sí. El signo y el orden de los índices varían según los autores; aquí se sigue a Schutz y a Carroll. Con este convenio, si el contorno es un paralelogramo de lados $\Delta x^k$ y $\Delta x^l$, recorridos en ese orden, el cambio del vector es, sin suma sobre $k$ y $l$,
+\begin{equation}\label{eq:lazo}
+  \Delta v^i\approx-{R^i}_{jkl}\,v^j\,\Delta x^k\,\Delta x^l .
+\end{equation}
+
+El tensor de Riemann decide si un espacio es plano. Es nulo en una región si y solo si, alrededor de cada punto de ella, existen coordenadas en las que la métrica es constante \cite[§3.6]{carroll2014}. Los símbolos de Christoffel no sirven para eso, porque siempre hay coordenadas que los anulan en un punto dado. Lo que no puede anularse así son sus derivadas, y en ellas reside la curvatura.
+
+Con todos los índices abajo, $R_{ijkl}=g_{im}{R^m}_{jkl}$, tiene las simetrías \cite[§6.5]{schutz2009}
+\begin{equation}\label{eq:riemann-simetrias}
+  R_{ijkl}=-R_{jikl}=-R_{ijlk}=R_{klij},\qquad
+  R_{ijkl}+R_{iklj}+R_{iljk}=0 ,
+\end{equation}
+que reducen sus $n^4$ componentes a $n^2(n^2-1)/12$ independientes \cite[§3.7]{carroll2014}: una en dimensión 2, seis en dimensión 3 y veinte en dimensión 4. En una superficie, la única componente equivale a la curvatura de Gauss, según la ecuación~\eqref{eq:gauss}.
+
+\paragraph{Contracciones.}
+Del tensor de Riemann se obtienen, por contracción, el \emph{tensor de Ricci} y la \emph{curvatura escalar} \cite[§6.6]{schutz2009}:
+\begin{equation}\label{eq:ricci-tensor}
+  R_{jl}={R^i}_{jil},\qquad R=g^{jl}R_{jl}.
+\end{equation}
+El de Ricci es simétrico. En la esfera, ${R^\theta}_{\varphi\theta\varphi}=\sin^2\!\theta$, de donde $R_{ij}=g_{ij}/a^2$ y $R=2/a^2=2K$. Las derivadas del tensor de Riemann cumplen las \emph{identidades de Bianchi}, y de ellas se deduce que el \emph{tensor de Einstein},
+\begin{equation}\label{eq:einstein-tensor}
+  G_{ij}=R_{ij}-\tfrac12\,R\,g_{ij},
+\end{equation}
+tiene divergencia nula, $\nabla_jG^{ij}=0$ \cite[§6.6]{schutz2009}. En la teoría de Einstein, $G$ es proporcional al tensor de energía-momento, y esa identidad asegura la conservación local de la energía y del momento.
+
+\paragraph{Desviación geodésica.}
+La curvatura también se manifiesta en la separación entre geodésicas vecinas. Si $\bm{u}$ es su vector tangente y $\bm{\xi}$ el vector que une puntos correspondientes, la aceleración relativa es \cite[§6.5]{schutz2009}
+\begin{equation}\label{eq:desviacion}
+  (\nabla_{\bm{u}}\nabla_{\bm{u}}\,\bm{\xi})^i={R^i}_{jkl}\,u^j\,u^k\,\xi^l .
+\end{equation}
+En una superficie, para geodésicas recorridas con rapidez unidad y una separación $\xi$ perpendicular a ellas, se reduce a $\ddot\xi=-K\,\xi$. Si $K>0$, la separación oscila y las geodésicas se acercan; si $K=0$, varía linealmente; y si $K<0$, crece. Es el comportamiento de la figura~\ref{fig:geodesicas}. En relatividad, los cuerpos en caída libre siguen geodésicas, y esta ecuación describe las \emph{fuerzas de marea}. Es la forma en que la gravitación se manifiesta como curvatura, y el punto de partida de los casos relativistas de la sección~\ref{sec:casos}.
 
 % ============================================================
 \section{Los tensores en cada disciplina}\label{sec:disciplinas}
@@ -233,7 +1533,7 @@
 \nota{Del esfuerzo de Cauchy al tensor energía-momento; de la descomposición espectral a CP y Tucker; de Tucker a las redes tensoriales.}
 \figprev{TikZ}{mapa de relaciones entre áreas}
 
-\subsection{Alcance y limitaciones}
+\subsection{Alcance y limitaciones}\label{sec:limitaciones}
 \nota{La historia del cálculo tensorial se apoya en un solo artículo (Cogliati) y no cubre a Voigt ni a Grossmann; el caso~\ref{caso:eeg} se basa en una fuente secundaria.}
 
 % ============================================================
